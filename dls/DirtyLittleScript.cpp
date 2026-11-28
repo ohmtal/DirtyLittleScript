@@ -72,12 +72,6 @@ namespace DLS {
         if ( stackSize > 0) {
             result = vm.stack[stackSize - 1];
         }
-        // i now ignore if there are more results.
-        // for (size_t iter = 0; iter < vm.STACK_SIZE(); iter++)
-        // {
-        //     if (iter > 0) result = result  + ", ";
-        //     result = result + vm.stack[iter].toString();
-        // }
         return result;
     }
     // -------------------------------------------------------------------------

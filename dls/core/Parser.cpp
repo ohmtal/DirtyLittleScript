@@ -151,29 +151,9 @@ bool Parser::parseMath(int minPrecedence) {
             continue;
         }
 
-        // if (isInlineMathType(op.mType)) {
-        //     size_t pc = vm->tape.size();
-        //     // override op_load_global
-        //     if (pc >= 2 && vm->tape[pc - 2] == op_load_global) {
-        //         if (op.mType == TokenType::PlusPlus) {
-        //             vm->tape[pc - 2] = op_inc;
-        //         } else { // must be MinusMinus
-        //             vm->tape[pc - 2] = op_dec;
-        //         }
-        //         // if (requestParam <= 0) vm->emitCode( op_pop_stack );
-        //     } else {
-        //         PrintParseError("Inline Math need common Variable!");
-        //         return false;
-        //     }
-        //
-        //     continue;
-        // }
-
-            // case TokenType::AssignPlus: vm->emitCode(op_assign_add); break;
 
         // ----- we need both ---------
         if (!parseMath(precedence + 1)) return false;
-        bool handled = true;
         switch (op.mType) {
             case TokenType::Plus:    vm->emitCode(op_add); break;
             case TokenType::Minus:   vm->emitCode(op_sub); break;
@@ -197,9 +177,8 @@ bool Parser::parseMath(int minPrecedence) {
 
 
 
-            default: handled = false; break;
+            default: break;
         }
-        // if (handled && requestParam <= 0) vm->emitCode( op_pop_stack );
 
 
     } // while
@@ -776,21 +755,11 @@ bool Parser::parseIfElifElse() {
     // --- FINAL JUMPS PATCH ---
     size_t final_destination = vm->tell();
 
-    // DOES NOT WORK because of the false_jump_slot!!!!
-    // while (!end_jump_slots.empty() && end_jump_slots.back() + 1 == final_destination) {
-    //     U32 jump_opcode_slot = static_cast<U32>(end_jump_slots.back());
-    //     end_jump_slots.pop_back();
-    //     vm->rewindTape(jump_opcode_slot - 1);
-    //     final_destination = vm->tell();
-    // }
-
 
     final_destination = vm->tell();
     for (size_t slot : end_jump_slots) {
         vm->patchJumpOffset(slot, final_destination);
     }
-
-
 
     return true;
 }

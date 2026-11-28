@@ -116,11 +116,6 @@ namespace DLS {
     // =========================================================================
     // Virtual Machine
     // =========================================================================
-    // void VM::rewindTape(U32 slot){
-    //     while (tape.size() > slot) {
-    //         tape.pop_back();
-    //     }
-    // }
     void VM::rewindTape(U32 slot) {
         if (tape.size() > slot) {
             tape.resize(slot);
@@ -289,8 +284,6 @@ namespace DLS {
             U32 varIndex = advanceSlot();
             U32 dimension = (U32)advanceSlot();
 
-            //-------- ... what a mess ;) ...
-            //-------- Viel sauberer und schneller ;) ...
             if (dimension > 1) {
                 Value var = Variables.getGlobal(varIndex);
                 for (U32 i = 0; i < dimension; i++) {
@@ -374,7 +367,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Add>(a,a,b);
-            // a = Value(a.getDouble() + b.getDouble());
             DISPATCH();
         }
 
@@ -383,7 +375,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Add>(var,var,b);
-            // var = Value( var.getDouble() + b.getDouble() );
             DISPATCH();
         }
         handle_op_assign_sub: {
@@ -391,7 +382,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Sub>(var,var,b);
-            // var = Value( var.getDouble() - b.getDouble() );
             DISPATCH();
         }
         handle_op_assign_mul: {
@@ -399,7 +389,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Mul>(var,var,b);
-            // var = Value( var.getDouble() * b.getDouble() );
             DISPATCH();
         }
         handle_op_assign_div: {
@@ -407,12 +396,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Div>(var,var,b);
-            // double bval = b.getDouble();
-            // if (bval == 0.0) [[unlikely]] {
-            //     var = Value(0.0);
-            // } else {
-            //     var = Value( var.getDouble() / b.getDouble() );
-            // }
             DISPATCH();
         }
 
@@ -443,7 +426,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Sub>(a,a,b);
-            // a = Value(a.getDouble() - b.getDouble());
             DISPATCH();
         }
 
@@ -451,7 +433,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Mul>(a,a,b);
-            // a = Value(a.getDouble() * b.getDouble());
             DISPATCH();
         }
 
@@ -459,12 +440,6 @@ namespace DLS {
             Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Div>(a,a,b);
-            // double right = b.getDouble();
-            // if (right == 0.0) [[unlikely]]  {
-                // a = Value(0.0);
-                // return ;
-            // }
-            // a = Value(a.getDouble() / right);
             DISPATCH();
         }
 

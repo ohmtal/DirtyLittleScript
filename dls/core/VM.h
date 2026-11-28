@@ -44,9 +44,9 @@ namespace DLS {
         void setAssigned(bool isAssigned) {
             if (isAssigned) mAssingCount++;
             else {
-#ifdef DLS_DEBUG
+                #ifdef DLS_DEBUG
                 assert(mAssingCount > 0 && "Array Assign counter out of bounds!");
-#endif
+                #endif
                 mAssingCount--;
             }
         }
@@ -204,15 +204,9 @@ namespace DLS {
         }
         inline void saveArray(size_t varIndex, U32 index, const Value& value) {
             Value arrValue = getGlobal(varIndex);
-
-            //double copy! Value finaleValue = (value.type == ValueType::Array) ? copyArray((size_t)value.getFastLong()) : value;
-
-            // changed to saveArray
             bool doSave =  !arrValue.isArray();
             saveArray(arrValue, index, value);
-            // saveArray(arrValue, index, finaleValue);
             if (doSave) saveGlobal(varIndex,arrValue);
-
         }
 
         //  -- Literals --
@@ -333,12 +327,6 @@ namespace DLS {
                 PrintRuntimeError("STACK OVERFLOW!");
                 exit(1);
             }
-            // test
-            // if (STK >= stack.size()) [[unlikely]] {
-            //     size_t new_size = stack.empty() ? 8 : stack.size() * 2;
-            //     stack.resize(new_size);
-            //     PrintRuntimeError("STACK RESIZE!", std::to_string(new_size));
-            // }
             #endif
             stack[STK++] = val;
         }
@@ -350,13 +338,6 @@ namespace DLS {
                 PrintRuntimeError("STACK OVERFLOW!");
                 exit(1);
             }
-
-            // TEST
-            // if (STK >= stack.size()) [[unlikely]] {
-            //     size_t new_size = stack.empty() ? 8 : stack.size() * 2;
-            //     stack.resize(new_size);
-            //     PrintRuntimeError("STACK RESIZE!", std::to_string(new_size));
-            // }
             #endif
             stack[ STK  ] = stack[ STK - 1 ];
             STK++;
