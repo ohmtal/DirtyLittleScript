@@ -157,7 +157,7 @@ namespace DLS::Marshall {
             return true;
         }
         // ---------------------------------------------------------------------
-        bool saveArrayValue(const Value& pointerValue, const ValueVector& arr) {
+        bool saveArrayValue(const Value& pointerValue, const ValueVector& arr) override {
             if (arr.size() < mFieldStack.size()) return false;
             StructType* instance = reinterpret_cast<StructType*>(pointerValue.getPointer());
             if (!instance) return false;
@@ -170,7 +170,7 @@ namespace DLS::Marshall {
             return true;
         }
         // ---------------------------------------------------------------------
-        bool loadArrayValue(const Value& pointerValue, ValueVector& outArr) const {
+        bool loadArrayValue(const Value& pointerValue, ValueVector& outArr) const override {
             const StructType* instance = reinterpret_cast<const StructType*>(pointerValue.getPointer());
             if (!instance) return false;
             outArr.resize(mFieldStack.size());
