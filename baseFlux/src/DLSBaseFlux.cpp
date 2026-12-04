@@ -142,7 +142,7 @@ namespace DLS::Flux {
         //NOTE debug/stats:
         ArrayCount = fluxVM.Variables.mArrays.size();
         GlobalsCount = fluxVM.Variables.mGlobalsRegister.size();
-        StackCount = fluxVM.STACK_SIZE();
+        // StackCount = fluxVM.STACK_SIZE();
         GarbageCount = DLS::GarbageList.objects.size();
     }
 
@@ -192,7 +192,7 @@ namespace DLS::Flux {
     size_t getTapePos() { return TapePos;}
     size_t getArrayCount() { return ArrayCount;}
     size_t getGlobalCount() { return GlobalsCount;}
-    size_t getStackCount() { return StackCount;}
+    // size_t getStackCount() { return StackCount;}
     size_t getGarbageCount() { return GarbageCount;}
     //  -----------------------------------------------------------------------------
     static void DLS_Logger(DLS::Tools::LogLevel level, const char* message){

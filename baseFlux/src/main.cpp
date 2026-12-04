@@ -207,7 +207,7 @@ void onDraw(SDL_Renderer* renderer) {
         ImGui::Text("[TAPE: %06zu]", DLS::Flux::getTapePos());
         ImGui::Text("[ARR: %06zu]", DLS::Flux::getArrayCount());
         ImGui::Text("[GLOB: %04zu]", DLS::Flux::getGlobalCount());
-        ImGui::Text("[STK: %03zu]", DLS::Flux::getStackCount());
+        // ImGui::Text("[STK: %03zu]", DLS::Flux::getStackCount());
         ImGui::Text("[GARB: %03zu]", DLS::Flux::getGarbageCount());
         ImGui::EndMainMenuBar();
     }
