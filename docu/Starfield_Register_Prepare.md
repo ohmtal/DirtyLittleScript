@@ -28,14 +28,16 @@ Global Register[save] 3 => 8
 :: EMIT CODE :: 6 (op_save_global)
 Global Register[load] 1 => 4
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 3 => 5
+Literal Register [SKIPPED!] 3
+Literal Register 3 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 18 (op_div)
 Global Register[save] 4 => 9
 :: EMIT CODE :: 6 (op_save_global)
 Global Register[load] 4 => 9
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 4 => 7
+Literal Register [SKIPPED!] 4
+Literal Register 4 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 17 (op_mul)
 Global Register[save] 5 => 10
@@ -69,7 +71,8 @@ Literal Register 11 => 21
 Literal Register 12 => 22
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 45 (op_cfunc_void)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 47 (op_return)
 :: EMIT CODE :: 37 (op_jump)
@@ -82,14 +85,16 @@ Global Register[load] 0 => 2
 :: EMIT CODE :: 5 (op_load_global)
 Global Register[load] 1 => 4
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 44 (op_cfunc)
 Global Register[save] 10 => 25
 :: EMIT CODE :: 6 (op_save_global)
 Global Register[load] 10 => 25
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 33 (op_equal)
 :: EMIT CODE :: 39 (op_jump_if_false)
@@ -134,7 +139,8 @@ Global Register[save] 13 => 31
 :: EMIT CODE :: 6 (op_save_global)
 Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 33 (op_equal)
 :: EMIT CODE :: 39 (op_jump_if_false)
@@ -144,7 +150,8 @@ Literal Register 18 => 32
 :: EMIT CODE :: 37 (op_jump)
 Global Register[load] 12 => 29
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 33 (op_equal)
 :: EMIT CODE :: 39 (op_jump_if_false)
@@ -155,7 +162,8 @@ Literal Register 19 => 33
 Literal Register 20 => 34
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 45 (op_cfunc_void)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 14 => 35
 :: EMIT CODE :: 6 (op_save_global)
@@ -196,14 +204,16 @@ Literal Register 21 => 39
 Global Register[save] 14 => 35
 :: EMIT CODE :: 6 (op_save_global)
 :: EMIT CODE :: 37 (op_jump)
-Literal Register 21 => 39
+Literal Register [SKIPPED!] 21
+Literal Register 21 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 18 => 40
 :: EMIT CODE :: 6 (op_save_global)
 :: EMIT CODE :: 44 (op_cfunc)
 Global Register[save] 19 => 41
 :: EMIT CODE :: 6 (op_save_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 20 => 42
 :: EMIT CODE :: 6 (op_save_global)
@@ -211,7 +221,8 @@ Literal Register 22 => 43
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 21 => 44
 :: EMIT CODE :: 6 (op_save_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 22 => 45
 :: EMIT CODE :: 6 (op_save_global)
@@ -240,13 +251,15 @@ Global Register[save] 19 => 41
 :: EMIT CODE :: 6 (op_save_global)
 Global Register[load] 24 => 49
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 22 => 43
+Literal Register [SKIPPED!] 22
+Literal Register 22 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 31 (op_greater)
 :: EMIT CODE :: 39 (op_jump_if_false)
 Global Register[load] 20 => 42
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 21 => 39
+Literal Register [SKIPPED!] 21
+Literal Register 21 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 13 (op_add)
 Global Register[save] 20 => 42
@@ -276,11 +289,13 @@ Literal Register 27 => 52
 :: EMIT CODE :: 44 (op_cfunc)
 Global Register[save] 22 => 45
 :: EMIT CODE :: 6 (op_save_global)
-Literal Register 22 => 43
+Literal Register [SKIPPED!] 22
+Literal Register 22 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 21 => 44
 :: EMIT CODE :: 6 (op_save_global)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 20 => 42
 :: EMIT CODE :: 6 (op_save_global)
@@ -300,7 +315,8 @@ Literal Register 28 => 54
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 33 (op_equal)
 :: EMIT CODE :: 39 (op_jump_if_false)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 18 => 40
 :: EMIT CODE :: 6 (op_save_global)
@@ -318,7 +334,8 @@ Literal Register 30 => 56
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 33 (op_equal)
 :: EMIT CODE :: 39 (op_jump_if_false)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 18 => 40
 :: EMIT CODE :: 6 (op_save_global)
@@ -329,7 +346,8 @@ Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
 Literal Register 31 => 57
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 31 => 57
+Literal Register [SKIPPED!] 31
+Literal Register 31 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
 Literal Register 32 => 58
 :: EMIT CODE :: 12 (op_literal)
@@ -343,14 +361,18 @@ Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
 Literal Register 34 => 60
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 34 => 60
+Literal Register [SKIPPED!] 34
+Literal Register 34 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
-Literal Register 33 => 59
+Literal Register [SKIPPED!] 33
+Literal Register 33 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 33 => 59
+Literal Register [SKIPPED!] 33
+Literal Register 33 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
 :: EMIT CODE :: 45 (op_cfunc_void)
-Literal Register 11 => 21
+Literal Register [SKIPPED!] 11
+Literal Register 11 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[save] 14 => 35
 :: EMIT CODE :: 6 (op_save_global)
@@ -374,7 +396,8 @@ Global Register[load] 8 => 16
 :: EMIT CODE :: 16 (op_sub)
 Global Register (array[save]) 17 => 38
 :: EMIT CODE :: 8 (op_save_array)
-Literal Register 25 => 50
+Literal Register [SKIPPED!] 25
+Literal Register 25 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register[load] 14 => 35
 :: EMIT CODE :: 5 (op_load_global)
@@ -400,7 +423,8 @@ Global Register[save] 27 => 63
 :: EMIT CODE :: 6 (op_save_global)
 Global Register[load] 1 => 4
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 35 => 62
+Literal Register [SKIPPED!] 35
+Literal Register 35 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 17 (op_mul)
 Global Register[load] 14 => 35
@@ -417,12 +441,14 @@ Global Register[load] 14 => 35
 :: EMIT CODE :: 5 (op_load_global)
 Global Register (array[load]) 17 => 38
 :: EMIT CODE :: 7 (op_load_array)
-Literal Register 22 => 43
+Literal Register [SKIPPED!] 22
+Literal Register 22 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 32 (op_lower)
 Global Register[load] 27 => 63
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 22 => 43
+Literal Register [SKIPPED!] 22
+Literal Register 22 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 32 (op_lower)
 :: EMIT CODE :: 29 (op_or)
@@ -434,7 +460,8 @@ Global Register[load] 0 => 2
 :: EMIT CODE :: 29 (op_or)
 Global Register[load] 28 => 64
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 22 => 43
+Literal Register [SKIPPED!] 22
+Literal Register 22 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 32 (op_lower)
 :: EMIT CODE :: 29 (op_or)
@@ -465,7 +492,8 @@ Global Register (array[save]) 16 => 37
 :: EMIT CODE :: 8 (op_save_array)
 Global Register[load] 14 => 35
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 25 => 50
+Literal Register [SKIPPED!] 25
+Literal Register 25 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Global Register (array[save]) 17 => 38
 :: EMIT CODE :: 8 (op_save_array)
@@ -488,7 +516,8 @@ Global Register (array[load]) 16 => 37
 Global Register[save] 28 => 64
 :: EMIT CODE :: 6 (op_save_global)
 :: EMIT CODE :: 37 (op_jump)
-Literal Register 3 => 5
+Literal Register [SKIPPED!] 3
+Literal Register 3 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 Literal Register 36 => 65
 :: EMIT CODE :: 12 (op_literal)
@@ -512,7 +541,8 @@ Global Register[load] 29 => 66
 :: EMIT CODE :: 45 (op_cfunc_void)
 Global Register[load] 14 => 35
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 21 => 39
+Literal Register [SKIPPED!] 21
+Literal Register 21 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 13 (op_add)
 Global Register[save] 14 => 35
@@ -522,11 +552,14 @@ Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
 Literal Register 37 => 67
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 37 => 67
+Literal Register [SKIPPED!] 37
+Literal Register 37 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
-Literal Register 33 => 59
+Literal Register [SKIPPED!] 33
+Literal Register 33 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 33 => 59
+Literal Register [SKIPPED!] 33
+Literal Register 33 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
 :: EMIT CODE :: 45 (op_cfunc_void)
 Global Register[load] 11 => 28
@@ -540,7 +573,8 @@ Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
 Literal Register 38 => 68
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 38 => 68
+Literal Register [SKIPPED!] 38
+Literal Register 38 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
 Literal Register 39 => 69
 :: EMIT CODE :: 12 (op_literal)
@@ -554,15 +588,18 @@ Global Register[load] 22 => 45
 :: EMIT CODE :: 45 (op_cfunc_void)
 Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
-Literal Register 21 => 39
+Literal Register [SKIPPED!] 21
+Literal Register 21 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
-Literal Register 21 => 39
+Literal Register [SKIPPED!] 21
+Literal Register 21 => 4294967295
 :: EMIT CODE :: 3 (op_dup)
 :: EMIT CODE :: 45 (op_cfunc_void)
 Global Register[load] 11 => 28
 :: EMIT CODE :: 5 (op_load_global)
 :: EMIT CODE :: 45 (op_cfunc_void)
-Literal Register 38 => 68
+Literal Register [SKIPPED!] 38
+Literal Register 38 => 4294967295
 :: EMIT CODE :: 12 (op_literal)
 :: EMIT CODE :: 45 (op_cfunc_void)
 :: EMIT CODE :: 37 (op_jump)
