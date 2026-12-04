@@ -241,8 +241,8 @@ namespace DLS {
     struct VM {
         U32 pc = 0;
         std::vector<U32> tape;
-        U32 STK = 0;
-        ValueVector stack;
+        // U32 STK = 0;
+        // ValueVector stack;
         // Value stack[DLS_VM_STACKSIZE];
 
         std::vector<LoopContext> mLoopStack;
@@ -251,10 +251,10 @@ namespace DLS {
         U32 lastEmittedCode = OP_NO_OP;
 
         // ValueVector mLiterals;
-        void run();
+        Value run();
 
         VM() {
-            stack.resize(DLS_VM_STACKSIZE);
+            // stack.resize(DLS_VM_STACKSIZE);
         }
         ~VM() = default;
 
@@ -296,57 +296,57 @@ namespace DLS {
         }
 
 
-        // ------------------------------------------
-        // Stack functions
-        // ------------------------------------------
-        // ---- pop
-        inline const Value& POP_STACK() {
-            #ifdef DLS_DEBUG
-            assert(STK > 0 && "POP_STACK but stack empty!");
-            #endif
-            return stack[--STK];
-        }
-        // ---- peek
-        inline Value& PEEK_STACK(U32 offset = 0) {
-            #ifdef DLS_DEBUG
-            assert((STK - offset) >= 0 && "PEEK_STACK underflow!!");
-            #endif
-            return stack[STK - 1 - offset];
-        }
-        // ---- peek
-         void DROP_STACK(U32 count) {
-            #ifdef DLS_DEBUG
-            assert((STK - count) >= 0 && "DROP_STACK underflow!");
-            #endif
-            STK -= count;
-        }
-        // ---- push
-        inline void PUSH_STACK(const Value& val) {
-            #ifdef DLS_DEBUG
-            if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
-                PrintRuntimeError("STACK OVERFLOW!");
-                exit(1);
-            }
-            #endif
-            stack[STK++] = val;
-        }
-
-        // ---- dup
-        inline void DUP_STACK() {
-            #ifdef DLS_DEBUG
-            if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
-                PrintRuntimeError("STACK OVERFLOW!");
-                exit(1);
-            }
-            #endif
-            stack[ STK  ] = stack[ STK - 1 ];
-            STK++;
-        }
-
-
-        U32 STACK_SIZE() {
-            return STK;
-        }
+        // // ------------------------------------------
+        // // Stack functions
+        // // ------------------------------------------
+        // // ---- pop
+        // inline const Value& POP_STACK() {
+        //     #ifdef DLS_DEBUG
+        //     assert(STK > 0 && "POP_STACK but stack empty!");
+        //     #endif
+        //     return stack[--STK];
+        // }
+        // // ---- peek
+        // inline Value& PEEK_STACK(U32 offset = 0) {
+        //     #ifdef DLS_DEBUG
+        //     assert((STK - offset) >= 0 && "PEEK_STACK underflow!!");
+        //     #endif
+        //     return stack[STK - 1 - offset];
+        // }
+        // // ---- peek
+        //  void DROP_STACK(U32 count) {
+        //     #ifdef DLS_DEBUG
+        //     assert((STK - count) >= 0 && "DROP_STACK underflow!");
+        //     #endif
+        //     STK -= count;
+        // }
+        // // ---- push
+        // inline void PUSH_STACK(const Value& val) {
+        //     #ifdef DLS_DEBUG
+        //     if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
+        //         PrintRuntimeError("STACK OVERFLOW!");
+        //         exit(1);
+        //     }
+        //     #endif
+        //     stack[STK++] = val;
+        // }
+        //
+        // // ---- dup
+        // inline void DUP_STACK() {
+        //     #ifdef DLS_DEBUG
+        //     if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
+        //         PrintRuntimeError("STACK OVERFLOW!");
+        //         exit(1);
+        //     }
+        //     #endif
+        //     stack[ STK  ] = stack[ STK - 1 ];
+        //     STK++;
+        // }
+        //
+        //
+        // U32 STACK_SIZE() {
+        //     return STK;
+        // }
 
         // ------------------------------------------
         // Run script  functions

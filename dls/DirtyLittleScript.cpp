@@ -49,12 +49,7 @@ namespace DLS {
             return result;
         }
         if (doRewind) vm.rewind();
-        vm.run();
-        U32 stackSize =  vm.STACK_SIZE();
-        if ( stackSize > 0) {
-            result = vm.stack[stackSize - 1];
-        }
-        return result;
+        return vm.run();
     }
 
     // -------------------------------------------------------------------------
@@ -66,13 +61,13 @@ namespace DLS {
         Value result = Value("");
         VM vm;
         if (!Compile(vm, code)) return result;
-        vm.run();
+        return vm.run();
 
-        U32 stackSize =  vm.STACK_SIZE();
-        if ( stackSize > 0) {
-            result = vm.stack[stackSize - 1];
-        }
-        return result;
+        // U32 stackSize =  vm.STACK_SIZE();
+        // if ( stackSize > 0) {
+        //     result = vm.stack[stackSize - 1];
+        // }
+        // return result;
     }
     // -------------------------------------------------------------------------
     // Load a Script file

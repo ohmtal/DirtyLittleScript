@@ -159,12 +159,66 @@ namespace DLS {
     #define DISPATCH_OPCODE(op) goto *dispatch_table[op]
 
     // -----------------------------------------------------------------------------
-    void VM::run()  {
+    Value VM::run()  {
         if (tape.size() == 0 || pc + 1 >= tape.size()) [[unlikely]]{
-            return;
+            return Value(0);
         }
 
-        STK = 0;
+        // STK = 0;
+
+
+        // ------------------------------------------
+        // Stack functions
+        // ------------------------------------------
+        U32 STK = 0;
+        ValueVector stack(DLS_VM_STACKSIZE);
+        // ---- pop
+        auto POP_STACK = [&stack,&STK]() -> const Value& {
+            #ifdef DLS_DEBUG
+            assert(STK > 0 && "POP_STACK but stack empty!");
+            #endif
+            return stack[--STK];
+        };
+
+        // ---- peek
+        auto PEEK_STACK = [&stack,&STK](U32 offset = 0) -> Value& {
+            #ifdef DLS_DEBUG
+            assert((STK - offset) >= 0 && "PEEK_STACK underflow!!");
+            #endif
+            return stack[STK - 1 - offset];
+        };
+        // ---- peek
+        auto DROP_STACK = [&stack,&STK](U32 count) -> void {
+            #ifdef DLS_DEBUG
+            assert((STK - count) >= 0 && "DROP_STACK underflow!");
+            #endif
+            STK -= count;
+        };
+        // ---- push
+        auto PUSH_STACK = [&stack,&STK](const Value& val) -> void {
+            #ifdef DLS_DEBUG
+            if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
+                PrintRuntimeError("STACK OVERFLOW!");
+                exit(1);
+            }
+            #endif
+            stack[STK++] = val;
+        };
+
+        // ---- dup
+        auto DUP_STACK= [&stack,&STK]() -> void {
+            #ifdef DLS_DEBUG
+            if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
+                PrintRuntimeError("STACK OVERFLOW!");
+                exit(1);
+            }
+            #endif
+            stack[ STK  ] = stack[ STK - 1 ];
+            STK++;
+        };
+
+
+
 
         #define X(name, args, comment) &&handle_##name,
         constexpr void* dispatch_table[] = {
@@ -177,7 +231,11 @@ namespace DLS {
         // Exit (last for jump offsets)
         // ------------------------------------------
         handle_op_exit: {
-            return;
+            if ( STK > 0) {
+                return stack[STK - 1];
+            }
+            return Value(0);
+
         }
         // ------------------------------------------
         // POP
@@ -449,7 +507,7 @@ namespace DLS {
             S64 right = b.getLong();
             if (right == 0.0) [[unlikely]]  {
                 a = Value(0.0);
-                return ;
+                DISPATCH();
             }
             a = Value(a.getLong() % right);
             DISPATCH();
@@ -860,13 +918,16 @@ namespace DLS {
         handle_op_return: {
             if (Variables.mReturnStack.size() == 0) {
                 pc = tape.size() - 1;
-                return;
+                if ( STK > 0) {
+                    return stack[STK - 1];
+                }
+                return Value(0);
             }
             pc = Variables.mReturnStack.back();
             Variables.mReturnStack.pop_back();
 
-            // 0.62 make sure something is on the stack
-            if (STACK_SIZE() == 0 ) {
+
+            if (STK == 0 ) {
                 PUSH_STACK(Value(0));
             }
 
@@ -874,7 +935,7 @@ namespace DLS {
         }
         // ------------------------------------------
         handle_op_invalid:{
-            return;
+            return Value(0);
         }
         // ------------------------------------------
     } //run
