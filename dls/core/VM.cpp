@@ -155,9 +155,11 @@ namespace DLS {
     void VM::emitCode(const U32 opcode){
         tape.push_back(opcode);lastEmittedCode=opcode;
 
-        //TEST
+        //TEST REGISTER
+        #ifdef DLS_REGISTER
         #ifdef DLS_DEBUG
         Tools::printf(":: EMIT CODE :: %u (%s)\n", opcode,OpCodeInfos[opcode].name );
+        #endif
         #endif
     }
 

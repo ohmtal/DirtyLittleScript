@@ -205,6 +205,8 @@ void Parser::emitLiteral(const Value& value) {
     U32 literalRegister = vm->Variables.saveLiteral(value);
 
 
+    #ifdef DLS_REGISTER
+    //TEST REGISTER
     U32 reg = vm->RegMan.insert(RegisterType::Literal, literalRegister);
 
     // it's already pushed
@@ -215,9 +217,10 @@ void Parser::emitLiteral(const Value& value) {
        //FIXME ENABLE return WHEN IMPLEMENTED!!:P
         // return;
     }
-    //TEST
+
     #ifdef DLS_DEBUG
     Tools::printf("Literal Register %u => %u\n", literalRegister, reg);
+    #endif
     #endif
 
     if (vm->lastEmittedCode == op_literal || vm->lastEmittedCode == op_dup) {
@@ -261,10 +264,12 @@ U32 Parser::lastGlobalRegister() {
 }
 void Parser::emitLoadGlobal(const U32 registerIndex) {
 
+    #ifdef DLS_REGISTER
     U32 reg = vm->RegMan.insert(RegisterType::Global, registerIndex);
-    //TEST
+    //TEST REGISTER
     #ifdef DLS_DEBUG
     Tools::printf("Global Register[load] %u => %u\n", registerIndex, reg);
+    #endif
     #endif
 
 
@@ -383,10 +388,14 @@ bool Parser::parseIdentifier() {
                 varidx = vm->Variables.reserveGlobal(symId);
             }
 
-            U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
-            //TEST
+
+
+            #ifdef DLS_REGISTER
+            U32 reg = vm->RegMan.insert(RegisterType::Array, varidx); // FIXME varidx is not enough
+            //TEST REGISTER
             #ifdef DLS_DEBUG
-            Tools::printf("Global Register (array[save]) %u => %u\n", varidx, reg);
+            Tools::printf("Array Register[save] *FIXME* %u => %u\n", varidx, reg);
+            #endif
             #endif
 
 
@@ -395,10 +404,12 @@ bool Parser::parseIdentifier() {
             vm->emitTapeChunk((U32)dimension);
         }  else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
 
-            U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
-            //TEST
+            #ifdef DLS_REGISTER
+            U32 reg = vm->RegMan.insert(RegisterType::Array, varidx); // FIXME varidx is not enough
+            //TEST REGISTER
             #ifdef DLS_DEBUG
-            Tools::printf("Global Register (array[load]) %u => %u\n", varidx, reg);
+            Tools::printf("Array Register[load] *FIXME* %u => %u\n", varidx, reg);
+            #endif
             #endif
 
 
@@ -428,10 +439,12 @@ bool Parser::parseIdentifier() {
                 varidx = vm->Variables.reserveGlobal(symId);
             }
 
+            #ifdef DLS_REGISTER
             U32 reg = vm->RegMan.insert(RegisterType::Field, varidx, fieldSymId);
-            //TEST
+            //TEST REGISTER
             #ifdef DLS_DEBUG
             Tools::printf("Field[save] %u.%u => %u\n", varidx,fieldSymId, reg);
+            #endif
             #endif
 
             vm->emitCode(op_save_field);
@@ -441,10 +454,13 @@ bool Parser::parseIdentifier() {
 
 
         } else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
+
+            #ifdef DLS_REGISTER
             U32 reg = vm->RegMan.insert(RegisterType::Field, varidx, fieldSymId);
-            //TEST
+            //TEST REGISTER
             #ifdef DLS_DEBUG
             Tools::printf("Field[load] %u.%u => %u\n", varidx,fieldSymId, reg);
+            #endif
             #endif
 
             vm->emitCode(op_load_field);
@@ -463,10 +479,12 @@ bool Parser::parseIdentifier() {
         if (!getArg("Assign")) return false;
         size_t varidx = vm->Variables.reserveGlobal(symId);
 
+        #ifdef DLS_REGISTER
         U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
-        //TEST
+        //TEST REGISTER
         #ifdef DLS_DEBUG
         Tools::printf("Global Register[save] %u => %u\n", varidx, reg);
+        #endif
         #endif
 
 
@@ -909,9 +927,11 @@ bool Parser::parse(){
     }
     vm->emitCode(op_exit);
 
-    //TEST
+    //TEST REGISTER
+    #ifdef DLS_REGISTER
     #ifdef DLS_DEBUG
     vm->RegMan.printSummery();
+    #endif
     #endif
 
     return true;

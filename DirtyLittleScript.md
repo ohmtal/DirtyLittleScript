@@ -318,7 +318,11 @@ while `foo = function; return 1;; print foo` works fine.
 - **feature complete** add stuff to DreiZehn and i did more here than i should ;)
 
 
+- <<< TAG 0.7 ------- 0.80 -->>
 
+- [X] moved stack inside the VM::run
+
+- I think about rewriting to register based VM. Docu in core/RegMan.h
 
 
 

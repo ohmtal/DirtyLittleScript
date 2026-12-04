@@ -19,7 +19,11 @@
 #include "Value.h"
 #include "FunctionMap.h"
 #include "Globals.h"
+
+#ifdef DLS_REGISTER
+//TEST REGISTER
 #include "RegMan.h"
+#endif
 
 #ifndef DLS_MAX_ARRAY_ELEMENTS
 #define DLS_MAX_ARRAY_ELEMENTS 65536
@@ -255,7 +259,10 @@ namespace DLS {
         VariableStorage Variables;
 
         // ------------------------------
+        #ifdef DLS_REGISTER
+        //TEST REGISTER
         RegisterManager RegMan;
+        #endif
         // ------------------------------
 
 
