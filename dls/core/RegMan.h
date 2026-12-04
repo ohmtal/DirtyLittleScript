@@ -37,17 +37,18 @@ struct RegisterEntry { //12 Byte 1+3+4+4
     U32 mMainIndex = UINT32_MAX;
     U32 mSecondIndex = UINT32_MAX;
 };
-struct RegisterManager {
+
+class RegisterManager {
     std::vector<RegisterEntry> mLookUp;
+    std::vector<U32> mRegisters;
 
-    // U64 makeHash(RegisterType type, U32 mainIndex, U8 secIndex = UINT8_MAX) {
-    //     return (static_cast<uint64_t>(mainIndex) << 16) |
-    //     (static_cast<uint64_t>(secIndex) << 16) |
-    //     static_cast<uint64_t>(type);
-    // }
+    //FIXME this should be used on OP_EXIT/OP_RETURN to sync the used globals and fields
+    std::vector<U32> mRegisterWriteBack;
 
-    // hashtable would be faster but for compile i keep it simple and get the
-    // register directly from the vector
+    U32 pushed = 0;
+    U32 popped = 0;
+
+
     U32 query(RegisterType type, U32 mainIndex, U32 secIndex = UINT32_MAX) {
 
         for (U32 i = 0; i < mLookUp.size(); i++) {
@@ -61,13 +62,42 @@ struct RegisterManager {
         }
         return UINT32_MAX;
     }
+
+    void push(U32 reg) {
+        pushed++;
+        mRegisters.push_back(reg);
+    }
+
+public:
+    U32 pop() {
+        popped++;
+#ifdef DLS_DEBUG
+        assert(mRegisters.size() > 0 && "RegisterManager - Register underflow");
+#endif
+        U32 result = mRegisters.back();
+        mRegisters.pop_back();
+        return result;
+    }
+
     U32 insert(RegisterType type, U32 mainIndex, U32 secIndex = UINT32_MAX) {
         U32 result = query(type,mainIndex,secIndex);
+        push(result);
+
         if (result < UINT32_MAX) return result;
         result = (U32)mLookUp.size();
         mLookUp.push_back({type,mainIndex,secIndex});
         return result;
     }
+
+    void printSummery() {
+        Tools::printf("-----------------------------------------------\n");
+        Tools::printf("Register Manager Summery:\n");
+        Tools::printf("Register count: %zu\n", mLookUp.size());
+        Tools::printf("        pushed: %u\n", pushed);
+        Tools::printf("        popped: %u\n", popped);
+        Tools::printf("-----------------------------------------------\n");
+    }
+
 };
 
 } // namespace DLS

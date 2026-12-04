@@ -19,7 +19,7 @@ void Parser::PrintParseError(const std::string& message
 }
 void Parser::PrintParseInfo(const std::string& message
 , const std::string& p1 ,const std::string& p2 ,const std::string& p3 ) {
-    Tools::printf("[Parser-INFO LINE:%d]: %s %s %s %s\n",lineNumber, message.c_str(),p1.c_str(),p2.c_str(),p3.c_str());
+    Tools::infof("[Parser-INFO LINE:%d]: %s %s %s %s\n",lineNumber, message.c_str(),p1.c_str(),p2.c_str(),p3.c_str());
 }
 // -------------------------------------------------------------------------
 int Parser::getPrecedence(TokenType type){
@@ -204,8 +204,12 @@ bool Parser::getArg(const std::string& Where, bool optional ) {
 void Parser::emitLiteral(const Value& value) {
     U32 literalRegister = vm->Variables.saveLiteral(value);
 
+
     U32 reg = vm->RegMan.insert(RegisterType::Literal, literalRegister);
-    Tools::printf("Literal Register %u => %u", literalRegister, reg);
+    //TEST
+    #ifdef DLS_DEBUG
+    Tools::printf("Literal Register %u => %u\n", literalRegister, reg);
+    #endif
 
     if (vm->lastEmittedCode == op_literal || vm->lastEmittedCode == op_dup) {
         if (vm->lastEmittedCode == op_dup) {
@@ -249,7 +253,10 @@ U32 Parser::lastGlobalRegister() {
 void Parser::emitLoadGlobal(const U32 registerIndex) {
 
     U32 reg = vm->RegMan.insert(RegisterType::Global, registerIndex);
-    Tools::printf("Global Register[load] %u => %u", registerIndex, reg);
+    //TEST
+    #ifdef DLS_DEBUG
+    Tools::printf("Global Register[load] %u => %u\n", registerIndex, reg);
+    #endif
 
 
     if (lastGlobalRegister() == registerIndex) {
@@ -368,7 +375,10 @@ bool Parser::parseIdentifier() {
             }
 
             U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
-            Tools::printf("Global Register (array[save]) %u => %u", varidx, reg);
+            //TEST
+            #ifdef DLS_DEBUG
+            Tools::printf("Global Register (array[save]) %u => %u\n", varidx, reg);
+            #endif
 
 
             vm->emitCode(op_save_array);
@@ -377,7 +387,10 @@ bool Parser::parseIdentifier() {
         }  else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
 
             U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
-            Tools::printf("Global Register (array[load]) %u => %u", varidx, reg);
+            //TEST
+            #ifdef DLS_DEBUG
+            Tools::printf("Global Register (array[load]) %u => %u\n", varidx, reg);
+            #endif
 
 
             vm->emitCode(op_load_array);
@@ -407,7 +420,10 @@ bool Parser::parseIdentifier() {
             }
 
             U32 reg = vm->RegMan.insert(RegisterType::Field, varidx, fieldSymId);
-            Tools::printf("Field[save] %u.%u => %u", varidx,fieldSymId, reg);
+            //TEST
+            #ifdef DLS_DEBUG
+            Tools::printf("Field[save] %u.%u => %u\n", varidx,fieldSymId, reg);
+            #endif
 
             vm->emitCode(op_save_field);
             vm->emitTapeChunk((U32)varidx);
@@ -417,7 +433,10 @@ bool Parser::parseIdentifier() {
 
         } else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
             U32 reg = vm->RegMan.insert(RegisterType::Field, varidx, fieldSymId);
-            Tools::printf("Field[load] %u.%u => %u", varidx,fieldSymId, reg);
+            //TEST
+            #ifdef DLS_DEBUG
+            Tools::printf("Field[load] %u.%u => %u\n", varidx,fieldSymId, reg);
+            #endif
 
             vm->emitCode(op_load_field);
             vm->emitTapeChunk((U32)varidx);
@@ -436,7 +455,10 @@ bool Parser::parseIdentifier() {
         size_t varidx = vm->Variables.reserveGlobal(symId);
 
         U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
-        Tools::printf("Global Register[save] %u => %u", varidx, reg);
+        //TEST
+        #ifdef DLS_DEBUG
+        Tools::printf("Global Register[save] %u => %u\n", varidx, reg);
+        #endif
 
 
         vm->emitCode(op_save_global);
@@ -877,6 +899,12 @@ bool Parser::parse(){
         }
     }
     vm->emitCode(op_exit);
+
+    //TEST
+    #ifdef DLS_DEBUG
+    vm->RegMan.printSummery();
+    #endif
+
     return true;
 }
 
