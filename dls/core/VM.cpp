@@ -171,7 +171,8 @@ namespace DLS {
         // Stack functions
         // ------------------------------------------
         U32 STK = 0;
-        ValueVector stack(DLS_VM_STACKSIZE);
+        // ValueVector stack(DLS_VM_STACKSIZE);
+        Value stack[DLS_VM_STACKSIZE];
         // ---- pop
         auto POP_STACK = [&stack,&STK]() -> const Value& {
             #ifdef DLS_DEBUG
