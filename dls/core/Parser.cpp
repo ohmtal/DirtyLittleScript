@@ -206,6 +206,15 @@ void Parser::emitLiteral(const Value& value) {
 
 
     U32 reg = vm->RegMan.insert(RegisterType::Literal, literalRegister);
+
+    // it's already pushed
+    if (reg == UINT32_MAX) {
+        #ifdef DLS_DEBUG
+        Tools::printf("Literal Register [SKIPPED!] %u\n", literalRegister, reg);
+        #endif
+       //FIXME ENABLE return WHEN IMPLEMENTED!!:P
+        // return;
+    }
     //TEST
     #ifdef DLS_DEBUG
     Tools::printf("Literal Register %u => %u\n", literalRegister, reg);

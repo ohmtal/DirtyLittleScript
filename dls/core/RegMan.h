@@ -79,11 +79,17 @@ public:
         return result;
     }
 
+
+    // NOTE Literal need the info if it's already on the register - no need to save again only push
+    //      to mRegisters! -  i simply return UINT32_MAX!
     U32 insert(RegisterType type, U32 mainIndex, U32 secIndex = UINT32_MAX) {
         U32 result = query(type,mainIndex,secIndex);
         push(result);
 
-        if (result < UINT32_MAX) return result;
+        if (result < UINT32_MAX) {
+            if (type == RegisterType::Literal) return UINT32_MAX;
+            return result;
+        }
         result = (U32)mLookUp.size();
         mLookUp.push_back({type,mainIndex,secIndex});
         return result;
