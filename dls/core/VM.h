@@ -30,6 +30,7 @@
 
 #define OP_NO_OP UINT32_MAX
 
+
 namespace DLS {
 
     void PrintRuntimeError(const std::string& message
@@ -37,6 +38,70 @@ namespace DLS {
 
     size_t disassembleInstruction(const uint32_t* code, size_t offset, const S32 stk = -1, const size_t callstk = 0, size_t localsSize = 0);
     void disassembleCode(const uint32_t* code, size_t codeSize);
+
+
+
+    /*
+     * Registers
+     *
+     * The RegisterEntry should be used to handle global write back on op_return
+     * I also need to store the current registers in a vector to submit them when
+     * a op code is emitted - so i need to know who need them and how many.
+     * I have these information in the op code list ...
+     *
+     * Not sure if i push the literals directly into the register or put them into the
+     * in the Literal list first.
+     *
+     * arrays can be heavy to put them to the registers ?! not sure if i did unterstand
+     * the register concept correctly
+     * */
+
+    enum class RegisterType: U8{
+        Global,
+        Literal,
+        ArrayField,
+        NONE
+    };
+
+    struct RegisterEntry {
+        U32 mMainIndex = UINT32_MAX;
+        U8 mSecondIndex = UINT8_MAX;
+        RegisterType mType = RegisterType::NONE; //U8
+    };
+    struct RegisterManager {
+        // hash , entry
+        std::vector<RegisterEntry> mLookUp;
+
+        // U64 makeHash(RegisterType type, U32 mainIndex, U8 secIndex = UINT8_MAX) {
+        //     return (static_cast<uint64_t>(mainIndex) << 16) |
+        //     (static_cast<uint64_t>(secIndex) << 8) |
+        //     static_cast<uint64_t>(type);
+        // }
+
+        // hashtable would be faster but for compile i keep it simple and get the
+        // register directly from the vector
+        U32 queryRegister(RegisterType type, U32 mainIndex, U8 secIndex = UINT8_MAX) {
+
+            for (U32 i = 0; i < mLookUp.size(); i++) {
+                const RegisterEntry& entry = mLookUp[i];
+                if (entry.mType == type
+                    && entry.mMainIndex == mainIndex
+                    && entry.mSecondIndex == secIndex
+                ) {
+                    return i;
+                }
+            }
+            return UINT32_MAX;
+        }
+        U32 insertRegister(RegisterType type, U32 mainIndex, U8 secIndex = UINT8_MAX) {
+            U32 result = queryRegister(type,mainIndex,secIndex);
+            if (result < UINT32_MAX) return result;
+            result = (U32)mLookUp.size();
+            mLookUp.push_back({mainIndex,secIndex, type});
+            return result;
+        }
+    };
+
 
 
     struct ArrayEntry {

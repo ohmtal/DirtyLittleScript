@@ -218,9 +218,6 @@ namespace DLS {
             STK++;
         };
 
-
-
-
         #define X(name, args, comment) &&handle_##name,
         constexpr void* dispatch_table[] = {
             OP_CODE_LIST

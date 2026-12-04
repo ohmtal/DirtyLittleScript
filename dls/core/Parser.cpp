@@ -271,6 +271,8 @@ bool Parser::parseNumberLiteral() {
         if (haveDot) evaluatedValue = Value(resDouble);
         else evaluatedValue =  Value((S64)resDouble);
     }
+
+
     emitLiteral(evaluatedValue);
     // vm->emitCode(op_literal );
     // vm->emitTapeChunk(vm->Variables.saveLiteral(evaluatedValue));
