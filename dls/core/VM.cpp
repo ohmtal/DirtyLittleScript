@@ -152,7 +152,10 @@ namespace DLS {
         return startIp;
     }
 
-    void VM::emitCode(const U32 opcode){ tape.push_back(opcode);lastEmittedCode=opcode; }
+    void VM::emitCode(const U32 opcode){
+        tape.push_back(opcode);lastEmittedCode=opcode;
+        Tools::printf(":: EMIT CODE :: %u (%s)", opcode,OpCodeInfos[opcode].name );
+    }
 
     // -----------------------------------------------------------------------------
     #define DISPATCH() goto *dispatch_table[tape[pc++]]

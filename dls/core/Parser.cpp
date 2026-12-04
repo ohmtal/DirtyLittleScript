@@ -204,6 +204,9 @@ bool Parser::getArg(const std::string& Where, bool optional ) {
 void Parser::emitLiteral(const Value& value) {
     U32 literalRegister = vm->Variables.saveLiteral(value);
 
+    U32 reg = vm->RegMan.insert(RegisterType::Literal, literalRegister);
+    Tools::printf("Literal Register %u => %u", literalRegister, reg);
+
     if (vm->lastEmittedCode == op_literal || vm->lastEmittedCode == op_dup) {
         if (vm->lastEmittedCode == op_dup) {
             // lets walk up
@@ -244,6 +247,10 @@ U32 Parser::lastGlobalRegister() {
     return OP_NO_OP;
 }
 void Parser::emitLoadGlobal(const U32 registerIndex) {
+
+    U32 reg = vm->RegMan.insert(RegisterType::Global, registerIndex);
+    Tools::printf("Global Register[load] %u => %u", registerIndex, reg);
+
 
     if (lastGlobalRegister() == registerIndex) {
         vm->emitCode(op_dup);
@@ -359,10 +366,20 @@ bool Parser::parseIdentifier() {
             if (varidx < 0) {
                 varidx = vm->Variables.reserveGlobal(symId);
             }
+
+            U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
+            Tools::printf("Global Register (array[save]) %u => %u", varidx, reg);
+
+
             vm->emitCode(op_save_array);
             vm->emitTapeChunk((U32)varidx);
             vm->emitTapeChunk((U32)dimension);
         }  else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
+
+            U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
+            Tools::printf("Global Register (array[load]) %u => %u", varidx, reg);
+
+
             vm->emitCode(op_load_array);
             vm->emitTapeChunk((U32)varidx);
             vm->emitTapeChunk((U32)dimension);
@@ -388,10 +405,20 @@ bool Parser::parseIdentifier() {
             if (varidx < 0) {
                 varidx = vm->Variables.reserveGlobal(symId);
             }
+
+            U32 reg = vm->RegMan.insert(RegisterType::Field, varidx, fieldSymId);
+            Tools::printf("Field[save] %u.%u => %u", varidx,fieldSymId, reg);
+
             vm->emitCode(op_save_field);
             vm->emitTapeChunk((U32)varidx);
             vm->emitTapeChunk(fieldSymId);
+
+
+
         } else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
+            U32 reg = vm->RegMan.insert(RegisterType::Field, varidx, fieldSymId);
+            Tools::printf("Field[load] %u.%u => %u", varidx,fieldSymId, reg);
+
             vm->emitCode(op_load_field);
             vm->emitTapeChunk((U32)varidx);
             vm->emitTapeChunk(fieldSymId);
@@ -407,6 +434,11 @@ bool Parser::parseIdentifier() {
         advance(); // eat Assign
         if (!getArg("Assign")) return false;
         size_t varidx = vm->Variables.reserveGlobal(symId);
+
+        U32 reg = vm->RegMan.insert(RegisterType::Global, varidx);
+        Tools::printf("Global Register[save] %u => %u", varidx, reg);
+
+
         vm->emitCode(op_save_global);
         vm->emitTapeChunk(varidx);
     }
@@ -427,14 +459,10 @@ bool Parser::parseIdentifier() {
     // --- default variable
     else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
         emitLoadGlobal((U32)varidx);
-        // vm->emitCode(op_load_global);
-        // vm->emitTapeChunk((U32)varidx);
     }
     // --- constant
     else if (Value* constansPointer = FunctionMap::getConstants(symId);constansPointer) {
         emitLiteral(*constansPointer);
-        // vm->emitCode(op_literal );
-        // vm->emitTapeChunk(vm->Variables.saveLiteral(*constansPointer));
     }
     // --- ERROR :: invalid Identifier
     else {
