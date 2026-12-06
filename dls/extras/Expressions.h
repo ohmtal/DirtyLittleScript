@@ -45,6 +45,14 @@ namespace DLS {
         std::vector<BoundVariable> bindings;
         bool isValid = false;
 
+        CompiledExpression() = default;
+        CompiledExpression(const CompiledExpression&) = delete;
+        CompiledExpression& operator=(const CompiledExpression&) = delete;
+
+        CompiledExpression(CompiledExpression&&) noexcept = default;
+        CompiledExpression& operator=(CompiledExpression&&) noexcept = default;
+
+
         void syncToVM() {
             for (auto& b : bindings) {
                 Value& var = vm.Variables.getGlobalRef(b.registerIndex);

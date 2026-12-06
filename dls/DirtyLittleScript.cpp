@@ -219,7 +219,7 @@ namespace DLS {
 
             vm.dumpTape(args.size() > 0 ? args[0].getUInt() : 0,args.size() > 1 ? args[1].getUInt() : OP_NO_OP);
             return true;
-        }, "return the element count of an array variable");
+        }, "dump(print) the current tape.");
 
     } //<< Init
     // -------------------------------------------------------------------------

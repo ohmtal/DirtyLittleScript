@@ -1,0 +1,166 @@
+#include "ByteBeat.h"
+#include "DLSBaseFlux.h"
+
+
+namespace DLS::Beat {
+    S64 var_beat_t,var_beat_value;
+    ByteBeat byteBeat;
+}
+// -----------------------------------------------------------------------------
+void SDLCALL ByteBeat::BytebeatCallback(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount) {
+    auto *self = static_cast<ByteBeat*>(userdata);
+    if (!self || additional_amount <= 0) return;
+
+    uint8_t buffer[1024];
+    while (additional_amount > 0) {
+        int chunk = (additional_amount > (int)sizeof(buffer)) ? (int)sizeof(buffer) : additional_amount;
+
+        self->FillBuffer(buffer, chunk);
+
+        SDL_PutAudioStreamData(stream, buffer, chunk);
+        additional_amount -= chunk;
+    }
+}
+// -----------------------------------------------------------------------------
+ByteBeat::ByteBeat()
+{
+     linkVars = {
+        {"t", DLS::makeLink(&t)},
+    };
+}
+
+// -----------------------------------------------------------------------------
+void ByteBeat::FillBuffer(uint8_t *buffer, int length) {
+    if (paused || !scriptExpression.isValid) {
+        std::memset(buffer, 128, length);
+        return;
+    }
+
+    for (int i = 0; i < length; i++) {
+        // // const DLS::Value& value = RunExpression(scriptExpression);
+        // // uint8_t beat_value = static_cast<uint8_t>(value.getU8());
+        // // // static_cast<uint8_t>(t * ((t >> 12 | t >> 8) & 63 & t >> 4));
+        // // buffer[i] = beat_value;
+
+        uint8_t beat_value = RunExpression(scriptExpression).getU8();
+        buffer[i] = beat_value;
+
+
+        t++;
+
+        // atomicBeat.store(beat_value, std::memory_order_relaxed);
+        // atomicT.store(t, std::memory_order_relaxed);
+    }
+}
+// -----------------------------------------------------------------------------
+bool ByteBeat::Open() {
+    if (byteBeatStream) {
+        SDL_Log("ByteBeat Audio Stream already initialized! Close first.");
+        return false;
+    }
+
+    SDL_AudioSpec spec;
+    spec.format = SDL_AUDIO_U8;
+    spec.channels = 1;
+    spec.freq = 8000;
+
+    byteBeatStream = SDL_OpenAudioDeviceStream(
+        SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+        &spec,
+        &ByteBeat::BytebeatCallback,
+        this
+    );
+
+    if (!byteBeatStream) {
+        SDL_Log("Failed to open ByteBeat Audio Stream: %s", SDL_GetError());
+        return false;
+    }
+
+    return true;
+}
+// -----------------------------------------------------------------------------
+void ByteBeat::Close() {
+    if (!byteBeatStream) return;
+    SDL_DestroyAudioStream(byteBeatStream);
+    byteBeatStream = nullptr;
+}
+// -----------------------------------------------------------------------------
+bool ByteBeat::Pause() {
+    if ( paused ) return true;
+    if (!byteBeatStream) return false;
+    return SDL_PauseAudioStreamDevice(byteBeatStream);
+}
+// -----------------------------------------------------------------------------
+bool ByteBeat::Play(std::string script) {
+    if (!byteBeatStream || !Pause()) return false;
+
+    scriptExpression = DLS::CompileExpression(linkVars, script);
+    if (!scriptExpression.isValid) {
+        SDL_Log("Failed to compile script!");
+        return false;
+    }
+    paused = false;
+    t = 0;
+    SDL_ClearAudioStream(byteBeatStream);
+
+    return SDL_ResumeAudioStreamDevice(byteBeatStream);
+}
+// -----------------------------------------------------------------------------
+// DLS
+// -----------------------------------------------------------------------------
+namespace DLS::Beat {
+
+    void RegisterGlobals() {
+        auto REG_GLOBAL = [](S64& varRegister, std::string varname) {
+            varRegister = DLS::Flux::fluxVM.Variables.reserveGlobal(DLS::SymbolTable::insert( varname ));
+        };
+        REG_GLOBAL( var_beat_t     , "beat::t" );
+        REG_GLOBAL( var_beat_value , "beat::value" );
+
+    }
+
+    void RegisterFunctions() {
+
+        FunctionMap::RegisterFunction("beat::open", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            ret = Value(byteBeat.Open());
+            return true;
+        }, "bool beat::open : open ByteBeat Audio");
+
+        FunctionMap::RegisterFunction("beat::close", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            byteBeat.Close();
+            return true;
+        }, "void beat::close");
+
+        FunctionMap::RegisterFunction("beat::pause", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            ret = Value(byteBeat.Pause());
+            return true;
+        }, "bool beat::pause");
+
+        FunctionMap::RegisterFunction("beat::play", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 1 || !args[0].isString()) {
+                Tools::errorf("Usage bool beat::play script\n");
+                return false;
+            }
+            ret = Value(byteBeat.Play(args[0].getString()));
+            return true;
+        }, "bool beat::play script");
+
+        FunctionMap::RegisterFunction("beat::syncVars", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            Value beatValue = DLS::Value(byteBeat.getValue());
+
+            DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_value, beatValue);
+            DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_t, Value(byteBeat.getT()));
+
+            ret = beatValue;
+            return true;
+        }, "U8 beat::syncVars - sync beat::t and beat::value - and also return beat::value");
+
+
+    }
+
+    void ShutDown() {
+        byteBeat.Close();
+    }
+};
+
+

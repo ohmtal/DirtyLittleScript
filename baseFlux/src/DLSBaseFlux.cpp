@@ -8,6 +8,8 @@
 #include "DLSBaseFlux.h"
 #include "SDLTypes.h"
 
+#include "ByteBeat.h"
+
 
 extern BaseFlux::Main app;
 extern SDL_Point gMousePos;
@@ -122,6 +124,8 @@ namespace DLS::Flux {
     }
     // -----------------------------------------------------------------------------
     void OnShutdown() {
+         DLS::Beat::ShutDown();
+
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(shutDownEventVarRegister);
         if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
         fluxVM.run();
@@ -208,10 +212,12 @@ namespace DLS::Flux {
         DLS::Init(argc,argv,DLS::Flux::DLS_Logger);
         DLS::RegisterMathFunctions();
         DLS::RegisterStringFunctions( );
-
         RegisterFluxFunctions();
         RegisterGlobals();
         RegisterSDLTypes();
+
+        DLS::Beat::RegisterFunctions();
+        DLS::Beat::RegisterGlobals();
 
     }
     // -------------------------------------------------------------------------
@@ -243,6 +249,7 @@ namespace DLS::Flux {
 
             DLS::GarbageList.Clear();
             RegisterGlobals();
+            DLS::Beat::RegisterGlobals();
         }
         if (!Run(DLS::loadScript(fileName))) return false;
         if (ResetTape) DLS::Flux::OnInit();

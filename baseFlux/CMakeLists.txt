@@ -5,6 +5,9 @@ project(dlsFlux)
 set(PROJECT_SRC
     src/main.cpp
 
+    src/ByteBeat.h
+    src/ByteBeat.cpp
+
     src/DLSBaseFlux.h
     src/DLSBaseFlux.cpp
     src/FluxFunctions.cpp

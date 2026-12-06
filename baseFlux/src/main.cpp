@@ -22,6 +22,7 @@
 
 #include "DLSBaseFlux.h"
 
+
 namespace fs = std::filesystem;
 BaseFlux::Main app;
 ImConsole gConsole;
@@ -189,6 +190,7 @@ void onDraw(SDL_Renderer* renderer) {
         if (ImGui::BeginMenu("Scripts")) {
             if (ImGui::MenuItem(("Reload " + DLS::Flux::getScriptFile()).c_str(),"CTRL-R")) {
                 DLS::Flux::RunFile(DLS::Flux::getScriptFile(), true);
+
             }
 
             ImGui::SeparatorText("Files");
@@ -287,6 +289,8 @@ bool initApp() {
     return true;
 }
 //-----------------------------------------------------------------------------
+
+//-----------------------------------------------------------------------------
 int main(int argc, char* argv[]) {
     app.getSettings() = {
         .ScreenSize = { 800, 450},
@@ -300,6 +304,8 @@ int main(int argc, char* argv[]) {
     };
 
     DLS::Flux::Init(argc, argv);
+
+
     DLS::Flux::RunFile("assets/main.dls", false);
     DLS::Flux::OnSetup();
 
@@ -311,6 +317,8 @@ int main(int argc, char* argv[]) {
     initConsole();
     SDL_Log("[info] Welcome to BaseFlux DLS Console!");
     app.Execute();
+
+
     shutDown();
 
     return 0;

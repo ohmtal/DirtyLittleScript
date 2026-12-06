@@ -325,8 +325,6 @@ while `foo = function; return 1;; print foo` works fine.
 - I think about rewriting to register based VM. Docu in core/RegMan.h
 
 
-
-
 ## maybe but not:
 - [ ] save tape
     - SymbolTable

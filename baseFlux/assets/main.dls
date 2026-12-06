@@ -20,12 +20,15 @@ SDLK_UP         = 0x40000052
 
 WIDTH  = 800.0
 HEIGTH = 450.0
-COUNT  = 500
+COUNT  = 300
+BEATBARS  = 8
 
 COLOR::CYAN = {0 255 255}
 
 RW = 50
 RH = 40
+
+t = 0
 
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
 OnSetup = function
@@ -49,16 +52,44 @@ InitRects = function
         Vec[i]    = Point::new { (math::randomf * 2.0 - 1.0) (math::randomf * 2.0 - 1.0) }
         Filled[i] = math::random 0 1
     end
+
+    bw = ((WIDTH - BEATBARS) / BEATBARS)
+    baseY = HEIGTH - 20
+    forRange i BEATBARS
+        BeatRects[i] = Rect::new { (i * (bw + 1)) (baseY - 5) bw 5.0 }
+        BeatColors[i] = Color::new { (math::random 0 255) (math::random 0 255) (math::random 0 255) 255 }
+        BeatFilled[i] = 1
+    end
+
 end
 
+
+# -----------------------------------------------------------------------------
+run = function
+    beat::close
+    if (beat::open == 0)
+        error "Failed to open Beat!"
+        return
+    end
+//     if ((beat::play "d=t*465/(43+6*(t>>15&3^1));return ((d/4&t>>6)+d/2&127)+(d/6&127)") == 0)
+if ((beat::play "seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63) ") == 0)
+        error "Failed to play Beat!"
+    end
+end
+
+test = function
+t = beat::t
+
+seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63)
+end
+# -----------------------------------------------------------------------------
 OnInit = function
     print "-------- DLS Flux Main --------"
 
     flux::size WIDTH HEIGTH WIDTH HEIGTH
     InitRects
+    run
 end
-
-# -----------------------------------------------------------------------------
 
 OnUpdate = function
     forRange i COUNT
@@ -74,15 +105,37 @@ OnUpdate = function
             v.y =  v.y * -1.0
         end
     end
+
+    beat::syncVars
+    t++
+    r  = BeatRects[t % BEATBARS]; r.h = beat::value; r.y = baseY - r.h
+
+
 end
+
+
+
+BEAT_COLOR = { 20 20 200 255}
+BEAT_COLOR_2 = { 200 20 20 255}
 
 OnRender = function
     flux::BatchRect Rects Colors Filled
+
+    flux::BatchRect BeatRects BeatColors BeatFilled
+//     forRange i BEATBARS
+//         if (i == t % BEATBARS)
+//             flux::DrawRect BeatRects[i] BEAT_COLOR_2 1
+//         else
+//             flux::DrawRect BeatRects[i] BEAT_COLOR 1
+//         end
+//     end
+
     flux::DrawFPS 10 30 2;
     flux::Text 120 30 (str::format "mouse: %d %d" event::mx event::my) 2
     # bad practice better define the arrays somewhere else !
     flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
     flux::Text 10 60 caption 4
+    flux::Text 10 100 (str::format "bytebeat test: %u %.4f" beat::t beat::value) 1.4
 end
 
 # -----------------------------------------------------------------------------
