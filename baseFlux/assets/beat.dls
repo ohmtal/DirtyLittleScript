@@ -49,7 +49,7 @@ ValueE        = 0
 # -----------------------------------------------------------------------------
 Beat = 0
 BeatCount = 4
-
+CurrentScript = ""
 // beatScript = "((t * ((t >> 10) & a)) ^ (t >> 3))";
 Beats[0] = {}
 Beats[0][0] = "Beat one";
@@ -91,11 +91,11 @@ RunBeat = function // $0 script, $1 a, $2 b, $3 c, $4 d, $5 e
         error "Failed to open Beat!"
         return
     end
-    f = Beats[Beat][1]
-    if ((beat::play f) == 0)
-        error "Failed to play:" f
+    CurrentScript = $0
+    if ((beat::play CurrentScript) == 0)
+        error "Failed to play:" CurrentScript
     end
-    print "compiled and ready:" f
+    print "compiled and ready:" CurrentScript
     ValueA = $1
     ValueB = $2
     ValueC = $3
@@ -105,7 +105,7 @@ RunBeat = function // $0 script, $1 a, $2 b, $3 c, $4 d, $5 e
     print "Values: ", ValueA,ValueB,ValueC,ValueD,ValueE
 end
 
-
+//NOTE THIS =>
 LoadBeat = function         //  $0 = id, $1 preset
     if ($0 == "" || $0 < 0)
         Beat = 0
@@ -222,7 +222,8 @@ InitRects = function
 end
 # -----------------------------------------------------------------------------
 OnInit = function
-    print "-------- DLS Flux Main --------"
+    print("-------- DLS Flux Beat Box --------")
+    print("- manually run a script: RunBeat(\"t & 255\")")
 
     flux::size WIDTH HEIGTH WIDTH HEIGTH
     InitRects
@@ -273,7 +274,7 @@ OnRender = function
 
     # bad practice better define the arrays somewhere else !
     flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
-    flux::Text 10 30 (str::format "bytebeat: %s" Beats[Beat][1]) 1.4
+    flux::Text 10 30 (str::format "bytebeat: %s" CurrentScript) 1.4
     flux::Text (WIDTH - 250) (HEIGTH - 15) (str::format "t: %12u v: %03u" beat::t beat::value) 1.4
 
     if Button(500,70,140,25,"Panic")

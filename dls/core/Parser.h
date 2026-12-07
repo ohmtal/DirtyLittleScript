@@ -66,6 +66,8 @@ private:
     bool parseFn();
     bool parseCurly();
 
+    bool parseTernary();
+
 
     // Error/Info Functions
     void PrintParseError(const std::string& message

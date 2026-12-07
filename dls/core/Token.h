@@ -44,6 +44,8 @@ namespace DLS{
         , Modulo
         , Dollar
         , LocalStackId
+        , Question
+        , Colon
         , NoToken // for peekPrev pos < 1
         , EOLToken
         , EOFToken

@@ -77,6 +77,8 @@ namespace DLS{
 
             case TokenType::Dollar:         return "Dollar";
             case TokenType::LocalStackId:   return "LocalStackId";
+            case TokenType::Question:       return "Question";
+            case TokenType::Colon:          return "Colon";
 
             case TokenType::Semicolon:      return "Semicolon";
             case TokenType::EOLToken:       return "EOLToken";
@@ -130,6 +132,7 @@ namespace DLS{
         || op.mType == TokenType::SHL
         || op.mType == TokenType::SHR
         || op.mType == TokenType::Modulo
+        || op.mType == TokenType::Question
         // NOT! || op.mType == TokenType::BackSlash
         || isInlineMathType(op.mType)
         || isMathAssignOperatorType(op.mType)

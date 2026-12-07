@@ -45,6 +45,9 @@ void SDLCALL ConsoleLogFunction(void *userdata, int category, SDL_LogPriority pr
         gConsole.AddLog("%s", message);
 
     }
+#ifdef DLS_DEBUG
+    printf("%s\n", message);
+#endif
 }
 //-----------------------------------------------------------------------------
 void initConsole() {

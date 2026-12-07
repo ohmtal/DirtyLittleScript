@@ -11,6 +11,7 @@
 
 namespace DLS{
 
+#define PRECEDENCE_ASSIGN   2
 
 // -------------------------------------------------------------------------
 void Parser::PrintParseError(const std::string& message
@@ -40,8 +41,10 @@ int Parser::getPrecedence(TokenType type){
 
     if (type == TokenType::And || type == TokenType::Or) return 10;
 
-    if (type == TokenType::Assign) return 0;
-     if (isMathAssignOperatorType(type)) return 0;
+    if (type == TokenType::Question) return 5;
+
+    if (type == TokenType::Assign) return PRECEDENCE_ASSIGN;
+     if (isMathAssignOperatorType(type)) return PRECEDENCE_ASSIGN;
     return -1;
 }
 // -------------------------------------------------------------------------
@@ -101,6 +104,54 @@ bool Parser::parsePrimary() {
 }
 
 // -------------------------------------------------------------------------
+// Tenary
+// -------------------------------------------------------------------------
+bool Parser::parseTernary() {
+
+    // condition should be on the stack.
+    U32 rollbackAdress = vm->tell();
+
+    // jump if false
+    vm->emitCode(op_jump_if_false);
+    U32 false_jump_slot = vm->tell();
+    vm->emitJumpOffset(0);
+
+    // get true branch
+    if (!parseMath(PRECEDENCE_ASSIGN)) {
+        PrintParseError("Ternary failed to parse true branch.");
+        vm->rewindTape(rollbackAdress);
+        return false;
+    }
+    // after branch jump to end
+    vm->emitCode(op_jump);
+    U32 true_jump_slot = vm->tell(); //end jump
+    vm->emitJumpOffset(0);
+
+    if (peek().mType != TokenType::Colon) {
+        PrintParseError("Ternary missing Colon after true branch.");
+        vm->rewindTape(rollbackAdress);
+        return false;
+    }
+    advance(); // :
+
+    // false branch start here so patch false
+    vm->patchJumpOffset(false_jump_slot, vm->tell());
+
+    // compile false branch
+    if (!parseMath(PRECEDENCE_ASSIGN)) {
+        vm->rewindTape(rollbackAdress);
+        return false;
+    }
+
+    // false is finished patch true to next slot
+    vm->patchJumpOffset(true_jump_slot, vm->tell());
+
+    // vm->dumpTape(rollbackAdress);
+
+    return true;
+}
+
+// -------------------------------------------------------------------------
 // Math
 // -------------------------------------------------------------------------
 bool Parser::parseMath(int minPrecedence) {
@@ -155,6 +206,10 @@ bool Parser::parseMath(int minPrecedence) {
             continue;
         }
 
+        if (op.mType == TokenType::Question) {
+            if (!parseTernary()) return false;
+            continue;
+        }
 
         // ----- we need both ---------
         if (!parseMath(precedence + 1)) return false;
@@ -177,8 +232,6 @@ bool Parser::parseMath(int minPrecedence) {
             case TokenType::BitAnd:  vm->emitCode(op_bit_and); break;
             case TokenType::SHL:     vm->emitCode(op_bit_shl); break;
             case TokenType::SHR:     vm->emitCode(op_bit_shr); break;
-
-
 
 
             default: break;
