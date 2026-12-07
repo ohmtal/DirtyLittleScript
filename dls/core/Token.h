@@ -7,12 +7,13 @@
 #pragma once
 
 #include <string>
+#include "Types.h"
 
 namespace DLS{
 
     enum class TokenType {
         Identifier
-        , Number
+        , NumberLiteral
         , Assign
         , StringLiteral
         , LParen
@@ -41,6 +42,8 @@ namespace DLS{
         , LowerEqual, GreaterEqual
         , SHL, SHR
         , Modulo
+        , Dollar
+        , LocalStackId
         , NoToken // for peekPrev pos < 1
         , EOLToken
         , EOFToken
@@ -50,6 +53,9 @@ namespace DLS{
     struct Token {
         TokenType mType;
         std::string mValue;
+        bool mLeadingSpace = false;
+        U32 mLineNumber = 0; // for future use
+        U32 mColumn = 0;     // for future use
     };
 
     const char* tokenTypeToString(TokenType type);

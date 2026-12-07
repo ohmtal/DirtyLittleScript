@@ -1,1 +1,12 @@
 print "HELLO !"
+// -----------------------------------------------------------------------------
+testfn = function
+    print $0 $1 $2 $3 $4
+end
+
+testfn()
+testfn(1)
+testfn(1,2)
+testfn(1,2,3)
+testfn(1,2,3,4)
+testfn(1,2,3,4,5)

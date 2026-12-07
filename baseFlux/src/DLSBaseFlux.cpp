@@ -36,6 +36,7 @@ namespace DLS::Flux {
     DLS::S64 initEventVarRegister = -1;
     DLS::S64 updateEventVarRegister = -1;
     DLS::S64 renderEventVarRegister = -1;
+    DLS::S64 leaveEventVarRegister = -1;
     DLS::S64 shutDownEventVarRegister = -1;
     DLS::S64 keyEventVarRegister = -1;
     DLS::S64 var_mouseX, var_mouseY, var_eventType,var_mod, var_key, var_button, var_frametime
@@ -55,6 +56,7 @@ namespace DLS::Flux {
         REG_GLOBAL( initEventVarRegister , "OnInit" );
         REG_GLOBAL( updateEventVarRegister , "OnUpdate" );
         REG_GLOBAL( renderEventVarRegister, "OnRender");
+        REG_GLOBAL( leaveEventVarRegister, "OnLeave");
         REG_GLOBAL( keyEventVarRegister , "OnKey" );
         REG_GLOBAL( shutDownEventVarRegister , "OnShutdown" );
         REG_GLOBAL( mouseEventVarRegister , "OnMouse" );
@@ -74,7 +76,7 @@ namespace DLS::Flux {
     // -----------------------------------------------------------------------------
     void OnSetup() {
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(setupEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
 
         DLS::Value val;
@@ -111,7 +113,7 @@ namespace DLS::Flux {
     // -----------------------------------------------------------------------------
     void OnInit() {
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(initEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
     }
     // -----------------------------------------------------------------------------
@@ -119,7 +121,7 @@ namespace DLS::Flux {
         fluxVM.Variables.saveGlobal(var_updatedeltatime, DLS::Value(dt));
 
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(updateEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
     }
     // -----------------------------------------------------------------------------
@@ -127,7 +129,7 @@ namespace DLS::Flux {
          DLS::Beat::ShutDown();
 
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(shutDownEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
     }
     // -----------------------------------------------------------------------------
@@ -140,7 +142,7 @@ namespace DLS::Flux {
         fluxVM.Variables.saveGlobal(var_frametime, DLS::Value(BaseFlux::getFrameTime() * 100.0));
 
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(renderEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
 
         //NOTE debug/stats:
@@ -159,7 +161,7 @@ namespace DLS::Flux {
         fluxVM.Variables.saveGlobal(var_mod, DLS::Value(mod));
 
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(keyEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
     }
 
@@ -177,7 +179,7 @@ namespace DLS::Flux {
         fluxVM.Variables.saveGlobal(var_eventType, DLS::Value((DLS::U32)SDL_EVENT_MOUSE_WHEEL));
         if (mouseEventVarRegister < 0) return;
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(mouseEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
     }
 
@@ -189,7 +191,7 @@ namespace DLS::Flux {
 
         if (mouseEventVarRegister < 0) return;
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(mouseEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar)) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
         fluxVM.run();
     }
     // -----------------------------------------------------------------------------
@@ -237,6 +239,12 @@ namespace DLS::Flux {
     }
     // -------------------------------------------------------------------------
     bool RunFile(const std::string& fileName, bool ResetTape ) {
+        if (currentFileName != "") {
+            const DLS::Value& funcVar = fluxVM.Variables.getGlobal(leaveEventVarRegister);
+            fluxVM.PlaceTapeAtScriptFunction(funcVar, {});
+            fluxVM.run();
+        }
+
         currentFileName = fileName;
         if (ResetTape) {
             fluxVM.tape.clear();

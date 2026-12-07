@@ -56,7 +56,9 @@ private:
     // Primary Sub Functions
     void emitLiteral(const Value& value);
     U32  lastGlobalRegister();
+    bool emitScriptFunctionCall(const U32 registerIndex);
     void emitLoadGlobal(const U32 registerIndex);
+    bool parseLocalStackVar();
     bool parseNumberLiteral();
     bool parseStringLiteral();
     bool parseParen();

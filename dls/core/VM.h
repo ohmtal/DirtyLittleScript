@@ -81,6 +81,7 @@ namespace DLS {
 
         std::vector<size_t> mFunctions;
         std::vector<size_t> mReturnStack;
+        std::vector<ValueVector> mFuncParameterStack;
 
         VariableStorage();
 
@@ -369,10 +370,13 @@ namespace DLS {
         // ------------------------------------------
         // Run script  functions
         // ------------------------------------------
-        bool PlaceTapeAtScriptFunction(const Value& var) {
+        bool PlaceTapeAtScriptFunction(const Value& var, const ValueVector& parameters ) {
             if (var.type != ValueType::Function ) [[unlikely]] return false;
-            if (pc < tape.size() - 1) Variables.mReturnStack.push_back(pc);
+            if (pc < tape.size() - 1) {
+                Variables.mReturnStack.push_back(pc);
+            }
             pc = Variables.mFunctions[(size_t)var.getFastLong()];
+            Variables.mFuncParameterStack.push_back(parameters);
             if (pc >= tape.size()) [[unlikely]] return false;
             return true;
         }
@@ -397,6 +401,8 @@ namespace DLS {
     X(op_clear_temp_arrays, 0, "clear temp arrays") \
     X(op_load_global,    1, "load a global variable") \
     X(op_save_global,    1, "save a global variable") \
+    X(op_load_local,     1, "load a read only local stack parameter") \
+    X(op_script_func,    2, "script function with paren") \
     X(op_load_array,     2, "load a array") \
     X(op_save_array,     2, "save a array") \
     X(op_load_field,     2, "load a object field") \

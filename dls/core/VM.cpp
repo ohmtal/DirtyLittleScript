@@ -92,6 +92,7 @@ namespace DLS {
 
     void VariableStorage::reset(){
         mReturnStack.clear();
+        mFuncParameterStack.clear(); mFuncParameterStack.push_back({});
         mFunctions.clear();
         mArrays.clear();
         mArrayTempAssigned.clear();
@@ -101,6 +102,8 @@ namespace DLS {
 
     VariableStorage::VariableStorage(){
         mGlobalsRegister.reserve(65536);
+        mFuncParameterStack.reserve(8);
+        mFuncParameterStack.push_back({}); // base stack for future use
     }
 
     U32 VariableStorage::saveLiteral(const Value& value) {
@@ -279,9 +282,44 @@ namespace DLS {
             U32 varIndex = advanceSlot();
             const Value& var = Variables.getGlobal(varIndex);
             if (var.type == ValueType::Function) [[unlikely]] {
-                PlaceTapeAtScriptFunction(var);
+                PlaceTapeAtScriptFunction(var, {});
             } else {
                 PUSH_STACK( var );
+            }
+            DISPATCH();
+        }
+        // ------------------------------------------
+        // Local stack readonly parameter "$1"
+        // ------------------------------------------
+        handle_op_load_local: {
+            U32 index = advanceSlot();
+            if (Variables.mFuncParameterStack.size() == 0
+               || Variables.mFuncParameterStack.back().size() <= index
+            ) [[unlikely]] {
+                PUSH_STACK(ValueEmpty);
+                DISPATCH();
+            }
+            PUSH_STACK(Variables.mFuncParameterStack.back()[index]);
+            DISPATCH();
+        }
+        // ------------------------------------------
+        // script function call with paren
+        // ------------------------------------------
+        handle_op_script_func: {
+            U32 varIndex = advanceSlot();
+            U32 argCount = advanceSlot();
+            const Value& var = Variables.getGlobal(varIndex);
+            {
+                if (var.type == ValueType::Function) [[likely]] {
+                    static ValueVector params;
+                    params.resize(argCount);
+                    for (S32 i = argCount - 1;i >= 0;  i--) {
+                        params[i]=POP_STACK();
+                    }
+                    PlaceTapeAtScriptFunction(var, params);
+                } else {
+                    PUSH_STACK( ValueEmpty);
+                }
             }
             DISPATCH();
         }
@@ -923,6 +961,9 @@ namespace DLS {
             DISPATCH();
         }
         handle_op_return: {
+            if (Variables.mFuncParameterStack.size() > 1)
+                Variables.mFuncParameterStack.pop_back();
+
             if (Variables.mReturnStack.size() == 0) {
                 pc = tape.size() - 1;
                 if ( STK > 0) {

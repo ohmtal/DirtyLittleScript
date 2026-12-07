@@ -18,6 +18,9 @@ namespace DLS {
 
     TokenVector Lexer::tokenize() {
         TokenVector tokens;
+        bool gotWhiteSpace = false;
+        size_t countNeedle = 0;
+
         while (peek() != '\0') {
             // // ----------------------------------------------------------------
             if (peek() == '\\') {
@@ -28,7 +31,15 @@ namespace DLS {
             }
 
             if (peek() == '\n') { advance(); tokens.push_back({TokenType::EOLToken, "LINEBREAK"}); continue; }
-            if (std::isspace(peek())) { advance(); continue; }
+
+            if (tokens.size() > countNeedle) {
+                tokens.back().mLeadingSpace = gotWhiteSpace;
+                gotWhiteSpace = false;
+                countNeedle = tokens.size();
+            }
+
+            if (std::isspace(peek())) { advance(); gotWhiteSpace = true; continue; }
+
             // ----------------------------------------------------------------
             // ---------- Comment `//` and `--` ---------------
             if (tokens.size() == 0  ||  !isContinueToken(tokens.back()) ) {
@@ -112,6 +123,29 @@ namespace DLS {
             if (peek() == '&' && peekNext() == '&') { advance();advance(); tokens.push_back({TokenType::And, "&&"}); continue; }
 
             // ----------------------------------------------------------------
+            // LocalStackId
+            if (peek() == '$') {
+                advance();
+                if (std::isdigit(peek())) {
+                    std::string num;
+                    while (peek() != '\0') {
+                        char c = peek();
+                        if (std::isdigit(c)) {
+                            num += advance();
+                        } else {
+                            break;
+                        }
+                    }
+                    tokens.push_back({TokenType::LocalStackId, num});
+                    continue;
+                } else {
+                    // not used at the moment
+                    tokens.push_back({TokenType::Dollar, "$"});
+                    continue;
+                }
+            }
+
+            // ----------------------------------------------------------------
             // Numbers
             //  - hex numbers  ( 0xFFFFFF / 0x1a2b)
             if (peek() == '0' && (peekNext() == 'x' || peekNext() == 'X') && std::isxdigit(peekOffset(+2)) ) {
@@ -120,7 +154,7 @@ namespace DLS {
                 while (std::isxdigit(peek())) { hexNum += advance(); }
                 unsigned long long rawValue = std::stoull(hexNum, nullptr, 16);
                 double numVal = static_cast<double>(rawValue);
-                tokens.push_back({TokenType::Number, std::to_string(numVal)});
+                tokens.push_back({TokenType::NumberLiteral, std::to_string(numVal)});
                 continue;
             }
 
@@ -161,7 +195,7 @@ namespace DLS {
                     }
                     needle++;
                 }
-                tokens.push_back({TokenType::Number, num});
+                tokens.push_back({TokenType::NumberLiteral, num});
                 continue;
             }
 

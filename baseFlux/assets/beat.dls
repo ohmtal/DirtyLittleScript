@@ -49,42 +49,35 @@ bitEditorX    = 100
 bitEditorY    = 200
 bitBlockSize  = 20
 bitValue      = 0
-bitCurVar     = "a"
 
 bitOnColor    = {220 20 20 255}
 bitOffColor   = { 20 20 20 255}
 
-
 // sometime i miss parameters *lol*
 bitEditor = function
-
-    bitBlock = {bitEditorX, bitEditorY, bitBlockSize, bitBlockSize}
-    flux::Text 120 20 (str::format "mouse: %d %d [%d-%d] %d [%d-%d]" mouseDown event::mx bitBlock[0] bitBlock[2] event::my bitBlock[1] bitBlock[3]) 2
+    if ($0 == "" || $1 == "" || $2 == "") return -1;;
+    _value_ = $2
+    _bitBlock_ = {$0, $1, bitBlockSize, bitBlockSize}
+//     flux::Text 120 20 (str::format "mouse: %d %d [%d-%d] %d [%d-%d]" mouseDown event::mx _bitBlock_[0] _bitBlock_[2] event::my _bitBlock_[1] _bitBlock_[3]) 2
     forRange i 5
         if (mouseDown                   \
-            && event::mx > bitBlock[0]  \
-            && event::mx < bitBlock[0] + bitBlock[2]  \
-            && event::my > bitBlock[1]  \
-            && event::my < bitBlock[1] + bitBlock[3]  \
+            && event::mx > _bitBlock_[0]  \
+            && event::mx < _bitBlock_[0] + _bitBlock_[2]  \
+            && event::my > _bitBlock_[1]  \
+            && event::my < _bitBlock_[1] + _bitBlock_[3]  \
         )
-            bitValue = bitValue ^ (1 << i);
-            if (bitCurVar == "b")
-                beat::setB bitValue
-            elif (bitCurVar == "c")
-                beat::setC bitValue
-            else
-                beat::setA bitValue
-            end
             mouseDown = false
+            return _value_ ^ (1 << i);
         end
-        if (bitValue & (1 << i))
-            flux::DrawRect bitBlock bitOnColor 1
+        if (_value_ & (1 << i))
+            flux::DrawRect _bitBlock_ bitOnColor 1
         else
-            flux::DrawRect bitBlock bitOffColor 1
+            flux::DrawRect _bitBlock_ bitOffColor 1
         end
-        bitBlock[0] = bitBlock[0] + 5 + bitBlockSize
+        _bitBlock_[0] = _bitBlock_[0] + 5 + bitBlockSize
     end
-    flux::Text bitBlock[0] bitBlock[1] (str::format "%02x (%u)" bitValue bitValue) 2
+    flux::Text _bitBlock_[0] _bitBlock_[1] (str::format "%02x (%u)" bitValue bitValue) 2
+    return -1
 end
 # -----------------------------------------------------------------------------
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
@@ -167,7 +160,11 @@ BEAT_COLOR = { 20 20 200 255}
 BEAT_COLOR_2 = { 200 20 20 255}
 
 OnRender = function
-    bitEditor
+    _new_ = bitEditor(20,200,bitValue);
+    if (_new_ > -1)
+        bitValue = _new_
+        beat::setA bitValue
+    end
     flux::BatchRect BeatRects BeatColors BeatFilled
 //     forRange i BEATBARS
 //         if (i == t % BEATBARS)

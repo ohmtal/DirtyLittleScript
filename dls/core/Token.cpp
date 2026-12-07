@@ -13,7 +13,7 @@ namespace DLS{
     const char* tokenTypeToString(TokenType type) {
         switch (type) {
             case TokenType::Identifier:    return "Identifier";
-            case TokenType::Number:        return "Number";
+            case TokenType::NumberLiteral:        return "Number";
             case TokenType::Assign:        return "Assign";
             case TokenType::StringLiteral: return "StringLiteral";
             case TokenType::LParen:        return "LParen (";
@@ -74,6 +74,9 @@ namespace DLS{
 
             case TokenType::Dot:            return "Dot field";
             case TokenType::BackSlash:      return "Ignore LineBreak BackSlash";
+
+            case TokenType::Dollar:         return "Dollar";
+            case TokenType::LocalStackId:   return "LocalStackId";
 
             case TokenType::Semicolon:      return "Semicolon";
             case TokenType::EOLToken:       return "EOLToken";

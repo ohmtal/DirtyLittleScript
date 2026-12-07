@@ -53,8 +53,12 @@ bool Parser::parsePrimary() {
 
 
     switch (curType) {
+        // ~~~~ LocalStackId ~~~~
+        case TokenType::LocalStackId:
+            if (!parseLocalStackVar()) return false;
+        break;
         // ~~~~ Number ~~~~
-        case TokenType::Number: {
+        case TokenType::NumberLiteral: {
             if (!parseNumberLiteral()) return false;
         }
         break;
@@ -281,7 +285,54 @@ void Parser::emitLoadGlobal(const U32 registerIndex) {
     vm->emitTapeChunk(registerIndex);
 }
 
+bool Parser::emitScriptFunctionCall(const U32 registerIndex) {
+    advance(); // (
+    U32 argCount = 0;
+    ArrayConstructed = false;
+    ArrayAssign = true;
+    while (isContinueToken(peek())) {
+        if (!getArg( "script function parameters" )) return false;
+        argCount++;
+    }
+    if (peek().mType != TokenType::RParen) {
+        PrintParseError("Script function call missing right paren ')'");
+        return false;
+    }
+    advance(); // ')'
 
+    vm->emitCode( op_script_func );
+    vm->emitTapeChunk(registerIndex);
+    vm->emitTapeChunk((U32)argCount);
+
+    if (ArrayConstructed) vm->emitCode(op_clear_temp_arrays);
+    ArrayAssign = false;
+    ArrayConstructed = false;
+
+    return true;
+}
+
+
+// -------------------------------------------------------------------------
+//  Primary sub: Local Stack Id ($1) like in shell scripts *haha*
+//  Read only!
+// -------------------------------------------------------------------------
+bool Parser::parseLocalStackVar() {
+    Token t = advance();
+    std::string rawValue = t.mValue;
+
+    char* endptr = nullptr;
+    size_t res = std::strtoul(rawValue.c_str(), &endptr, 10); //10 == decimal
+    if (rawValue.empty() || *endptr != '\0') {
+        return false;
+    };
+    if (res > DLS_MAX_LOCALS) {
+        PrintParseError("DLS_MAX_LOCALS overflow! wanted:",std::to_string(res),"max:", std::to_string( DLS_MAX_LOCALS));
+        return false;
+    }
+    vm->emitCode(op_load_local);
+    vm->emitTapeChunk((U32)res);
+    return true;
+}
 // -------------------------------------------------------------------------
 //  Primary sub: NumberLiteral
 // -------------------------------------------------------------------------
@@ -346,9 +397,19 @@ bool Parser::parseIdentifier() {
         U32 argCount = 0;
         ArrayConstructed = false;
         ArrayAssign = true;
+        bool HadParen = (peek().mType == TokenType::LParen && peek().mLeadingSpace == false);
+        if (HadParen) advance(); // "("
+
         while (isContinueToken(peek())) {
             if (!getArg( "c function parameters" )) return false;
             argCount++;
+        }
+        if (HadParen) {
+            if (peek().mType != TokenType::RParen) {
+                PrintParseError("Function call missing right paren ')'");
+                return false;
+            }
+            advance(); // ")"
         }
         if (requestParam <= 0) {
             vm->emitCode( op_cfunc_void );
@@ -507,8 +568,13 @@ bool Parser::parseIdentifier() {
     }
     // --- default variable
     else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
-        emitLoadGlobal((U32)varidx);
+        if (peek().mType == TokenType::LParen && peek().mLeadingSpace == false){
+            if (!emitScriptFunctionCall((U32)varidx)) return false;
+        } else {
+            emitLoadGlobal((U32)varidx);
+        }
     }
+
     // --- constant
     else if (Value* constansPointer = FunctionMap::getConstants(symId);constansPointer) {
         emitLiteral(*constansPointer);

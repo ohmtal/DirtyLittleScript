@@ -24,6 +24,9 @@
 #define FORCE_NOINLINE
 #endif
 
+#ifndef DLS_MAX_LOCALS
+#define DLS_MAX_LOCALS 16  //readonly local stack parameters
+#endif
 
 namespace DLS {
     // ------------------------------------------
@@ -44,5 +47,6 @@ namespace DLS {
 
     struct Token;
     using TokenVector = std::vector<Token>;
+
 
 } //namespace
