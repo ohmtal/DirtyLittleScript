@@ -12,6 +12,26 @@
 
 namespace DLS {
 
+    F64 Value::getDoubleSlowPath() const {
+        if (type == ValueType::Array)
+            return static_cast<F64>(l);
+        if (type == ValueType::Pointer && l != 0)
+            return 1.0;
+        if (type == ValueType::String) {
+            const std::string& str = getString();
+            if (str.empty()) return NaN;
+
+            char* endPtr = nullptr;
+            double val = std::strtod(str.c_str(), &endPtr);
+
+            if (endPtr == str.c_str()) {
+                return NaN;
+            }
+            return val;
+
+        }
+        return 0.0;
+    }
 
     const std::string Value::toString() const{
         switch (type) {

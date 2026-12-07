@@ -318,14 +318,30 @@ while `foo = function; return 1;; print foo` works fine.
 - **feature complete** add stuff to DreiZehn and i did more here than i should ;)
 
 
-- <<< TAG 0.7 ------- 0.80 -->>
+- <<< TAG 0.7 ------- 0.71 -->>
 
 - [X] moved stack inside the VM::run
 
-- I think about rewriting to register based VM. Docu in core/RegMan.h
+- [X] upgaded lexer with whitespace check
 
+- [X] Threadsafe ArenaAllocator
 
-## maybe but not:
+- [X] Added Atomic to Marhall
+
+- [X] funny but better than nothing. shell script like "$1" for local arguments 
+            << killed the speed ? push/pop std::vector every time 
+
+- [X] ""==0 is true!!! : upgraded getDouble/String from DreiZehn.
+
+- [X] "//" not only on line start
+
+- [X] no parse errors inside a function or is it the missing end? 
+        - it says variable not found in runtime ?! 
+
+        
+## maybe :
+- [ ] Unary "!" and "-" and "~" is missing 
+
 - [ ] save tape
     - SymbolTable
     - Variables::mGlobalsLookup
@@ -334,7 +350,11 @@ while `foo = function; return 1;; print foo` works fine.
     - Variabes::mFunctions
     - Variabes::mReturnStack
     - VM::tape
+
     
+### maybe mayme 
+
+- I think about rewriting to register based VM. Docu in core/RegMan.h
 - I think about upgrading - or i do the syntax change in DreiZehn ?
     - if i really rewrite parser and add a Ast i should think about Register bases OPCODE
     - to be more powerfull and flexible i need a AST again 

@@ -103,18 +103,13 @@ namespace DLS {
         inline bool isArray() const{ return type == ValueType::Array; }
         // ------------------
         inline F64 getFastDouble() { return d;}
-        FORCE_NOINLINE F64 getDoubleSlowPath(ValueType type, S64 payload) const {
-            if (type == ValueType::Array)
-                return static_cast<F64>(payload);
-            if (type == ValueType::Pointer && payload != 0)
-                return 1.0;
-            return 0.0;
-        }
+
+        F64 getDoubleSlowPath() const;
 
         FORCE_INLINE F64 getDouble() const {
                 if (type == ValueType::Double) [[likely]] return d;
                 else if (type == ValueType::Long) return static_cast<F64>(l);
-                else return getDoubleSlowPath(type, l);
+                else return getDoubleSlowPath();
         }
 
         // ------------------

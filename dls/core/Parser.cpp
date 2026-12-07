@@ -595,6 +595,7 @@ bool Parser::parseFn() {
     advance(); //advanceFN
 
     size_t rewind_POS = vm->tell();
+    U32 savLineNumer = lineNumber;
 
     // tape should jump over this function when playing
     vm->emitCode(op_func_def);
@@ -617,12 +618,13 @@ bool Parser::parseFn() {
     {
         if (!parseStatements()) {
             vm->rewindTape(rewind_POS);
+            PrintParseError("Function statments failed - maybe missing end started at line:", std::to_string(savLineNumer) );
             return false;
         }
     }
     requestParam = saveReq; // normalize again
     if (peek().mType != TokenType::End) {
-        PrintParseError("Function missing end!");
+        PrintParseError("Function missing end! started at line:", std::to_string(savLineNumer) );
         vm->rewindTape(rewind_POS);
         return false;
     }
@@ -671,8 +673,10 @@ bool Parser::parseCurly() {
 bool Parser::parseWhile() {
     advance();
     size_t loop_start_slot = vm->tell();
-
     if (!getArg("While")) return false;
+    U32 savLineNumer = lineNumber;
+    size_t rewind_POS = vm->tell();
+
     vm->emitCode(op_jump_if_false);
     size_t false_jump_slot = vm->tell();
     vm->emitJumpOffset(0); // false placeholder
@@ -688,10 +692,15 @@ bool Parser::parseWhile() {
     while (peek().mType != TokenType::EOFToken &&
         peek().mType != TokenType::End)
     {
-        if (!parseStatements()) return false;
+        if (!parseStatements()) {
+            vm->rewindTape(rewind_POS);
+            PrintParseError("While statments failed - maybe missing end.started at line:", std::to_string(savLineNumer) );
+            return false;
+        }
     }
     if (peek().mType != TokenType::End) {
-        PrintParseError("While missing end!");
+        vm->rewindTape(rewind_POS);
+        PrintParseError("While missing end! started at line:", std::to_string(savLineNumer)  );
         return false;
     }
     advance(); //end
@@ -754,6 +763,7 @@ bool Parser::parseForRange() {
         variable = peek().mValue;
         advance();
     }
+    U32 savLineNumer = lineNumber;
 
     // -- 1. emit COUNT value to STACK and save start adress for rollback
     U32 rollbackAdress = vm->tell();
@@ -783,14 +793,14 @@ bool Parser::parseForRange() {
         peek().mType != TokenType::End)
     {
         if (!parseStatements()){
-            PrintParseError("ForRange: failed to parse Statements");
+            PrintParseError("ForRange: failed to parse Statements (missing end?) started at line:", std::to_string(savLineNumer)   );
             vm->rewindTape(rollbackAdress);
             vm->mLoopStack.pop_back();
             return false;
         }
     }
     if (peek().mType != TokenType::End) {
-        PrintParseError("ForRange missing end!");
+        PrintParseError("ForRange missing end! started at line:", std::to_string(savLineNumer)   );
         vm->rewindTape(rollbackAdress);
         vm->mLoopStack.pop_back();
         return false;
@@ -833,6 +843,7 @@ bool Parser::parseIfElifElse() {
 
     if (!getArg("If condition")) return false;
 
+    U32 savLineNumer = lineNumber;
     vm->emitCode(op_jump_if_false);
     size_t false_jump_slot = vm->tell();
     vm->emitJumpOffset(0); // false placeholder
@@ -893,7 +904,7 @@ bool Parser::parseIfElifElse() {
     if (peek().mType == TokenType::End) {
         advance(); // eat 'end'
     } else {
-        PrintParseError("Missing end!");
+        PrintParseError("if :: Missing end! started at line:", std::to_string(savLineNumer));
         return false;
     }
 

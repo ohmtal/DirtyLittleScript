@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <vector>
 #include <span>
+#include <limits>
 
 #if defined(_MSC_VER)
 // Microsoft Visual Studio
@@ -48,5 +49,6 @@ namespace DLS {
     struct Token;
     using TokenVector = std::vector<Token>;
 
+    constexpr double NaN = std::numeric_limits<double>::quiet_NaN();
 
 } //namespace

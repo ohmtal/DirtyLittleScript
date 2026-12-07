@@ -30,6 +30,8 @@ public:
     std::atomic<uint8_t>  custom_a = 0;
     std::atomic<uint8_t>  custom_b = 0;
     std::atomic<uint8_t>  custom_c = 0;
+    std::atomic<uint8_t>  custom_d = 0;
+    std::atomic<uint8_t>  custom_e = 0;
 
 private:
     static void SDLCALL BytebeatCallback(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount);

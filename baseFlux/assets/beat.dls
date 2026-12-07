@@ -24,49 +24,151 @@ HEIGTH = 450.0
 COUNT  = 300
 BEATBARS  = 7
 
+
 COLOR::CYAN = {0 255 255}
 
 RW = 50
 RH = 40
 
-t = 0
+ValueA        = 0
+ValueB        = 0
+ValueC        = 0
+ValueD        = 0
+ValueE        = 0
 
-beatScript = "((t * ((t >> 10) & a)) ^ (t >> 3))";
-// beatScript = "((t * (((t >> 9) & (a & 15)) + 1)) ^ (t >> (3 + (a >> 6))))";
-// beatScript = "((t * (((t >> 10) ^ (a & 15)) + 1)) & (t >> (2 + (a >> 5))))";
-// beatScript = "((t >> ((t >> 10) & (a & 7))) ^ (t >> 3))";
-//      (((t * ((t >> 10) & a)) & 128) ? -1 : 1) * (t * ((t >> 10) & a))
-// beatScript = "a = ((t * ((t >> 10) & a)) & 128); if (a) return (t * ((t >> 10) & a)) * -1 else (t * ((t >> 10) & a));;";
-// drumScript = "((a >> ((t >> 10) & 7)) & 1) * (t * 5) | (t >> 4)"
-drumScript = "(((a >> ((t >> 10) & 7)) & 1) * (t * 5) | (t >> 4)) & 255"
-syntScript = "((t * 3) ^ ((t >> 2) & a)) + (t >> 5)"
-combined   = "((t * ((t >> 11) & a)) & ((t >> 8) | b))"
+
+
+
+
+# -----------------------------------------------------------------------------
+# Database:
+#   0    = Name
+#   1    = script
+#   2    = preset count
+#   3..n = presets
+# -----------------------------------------------------------------------------
+Beat = 0
+BeatCount = 4
+
+// beatScript = "((t * ((t >> 10) & a)) ^ (t >> 3))";
+Beats[0] = {}
+Beats[0][0] = "Beat one";
+Beats[0][1] = "((t * ((t >> c) & a)) & ((t >> b) | d))";
+Beats[0][2] = 3
+Beats[0][3] = {5, 5, 14, 4, 0};
+Beats[0][4] = {11, 6, 10, 64, 0};
+Beats[0][5] = {23, 8, 11, 128, 0};
+
+Beats[1] = {}
+Beats[1][0] = "Chiptune Lead";
+Beats[1][1] = "((t * ((t >> a) & b)) & 64) | ((t * c) >> d & 63) | ((t >> e) & (t * 5) & 128)";
+Beats[1][2] = 3
+Beats[1][3] = {10, 13, 2, 2, 11};
+Beats[1][4] = {9, 27, 1, 1, 10};
+Beats[1][5] = {12, 9, 3, 3, 12};
+
+Beats[2] = {}
+Beats[2][0] = "Sierpinski-Arpeggio (4/4)";
+Beats[2][1] = "((t & (t >> a)) + ((t * b) & (t >> c))) ^ ((t >> d) % e)";
+Beats[2][2] = 3
+Beats[2][3] = {6, 5, 9, 7, 16};
+Beats[2][4] = {5, 9, 8, 6, 13};
+Beats[2][5] = {7, 3, 10, 8, 32};
+
+Beats[3] = {}
+Beats[3][0] = "Acid-Bassline";
+Beats[3][1] = "((t * a) & (t >> b)) + (((t * c) % (d + 1)) << e)";
+Beats[3][2] = 3
+Beats[3][3] = {4, 8, 11, 63, 2};
+Beats[3][4] = {2, 9, 3, 127, 3};
+Beats[3][5] = {6, 7, 17, 31, 1};
+
+# -----------------------------------------------------------------------------
+// generic
+RunBeat = function // $0 script, $1 a, $2 b, $3 c, $4 d, $5 e
+    beat::close
+    if (beat::open == 0)
+        error "Failed to open Beat!"
+        return
+    end
+    f = Beats[Beat][1]
+    if ((beat::play f) == 0)
+        error "Failed to play:" f
+    end
+    print "compiled and ready:" f
+    ValueA = $1
+    ValueB = $2
+    ValueC = $3
+    ValueD = $4
+    ValueE = $5
+    beat::setABCDE(ValueA,ValueB,ValueC,ValueD,ValueE)
+    print "Values: ", ValueA,ValueB,ValueC,ValueD,ValueE
+end
+
+
+LoadBeat = function         //  $0 = id, $1 preset
+    if ($0 == "" || $0 < 0)
+        Beat = 0
+    else
+        Beat = $0 % 4
+    end
+
+    if ($1 == "" || $1 < 0)
+        Preset = 0
+    else
+        print "setting preset to" $1
+        Preset = $1 % Beats[Beat][2]
+    end
+
+    _preset_id = Preset + 3
+
+
+    // TODO preset
+    RunBeat(Beats[Beat][1], \
+            Beats[Beat][_preset_id][0], Beats[Beat][_preset_id][1], \
+            Beats[Beat][_preset_id][2], Beats[Beat][_preset_id][3], \
+            Beats[Beat][_preset_id][4] )
+end
 
 # -----------------------------------------------------------------------------
 mouseDown = 0
 # -----------------------------------------------------------------------------
+isClicked = function  # x,y,w,h
+    if (mouseDown == 0) return 0;;
+
+//     print $0 $1 $2 $3
+    if ( event::mx > $0  \
+        && event::mx < $0 + $2  \
+        && event::my > $1  \
+        && event::my < $1 + $3  \
+    )
+        mouseDown = false
+        return 1
+    end
+    return 0
+end
+# -----------------------------------------------------------------------------
 bitEditorX    = 100
 bitEditorY    = 200
 bitBlockSize  = 20
-bitValue      = 0
 
 bitOnColor    = {220 20 20 255}
 bitOffColor   = { 20 20 20 255}
 
 // sometime i miss parameters *lol*
-bitEditor = function
-    if ($0 == "" || $1 == "" || $2 == "") return -1;;
+bitEditor = function #  x,y,Value,Caption,[bits]
+    // FIXME ""==0 is true!!!, FIXME: no parse errors inside a function ?!
+//     if ($0 == "" || $1 == "" || $2 == "") return -1;;
     _value_ = $2
-    _bitBlock_ = {$0, $1, bitBlockSize, bitBlockSize}
-//     flux::Text 120 20 (str::format "mouse: %d %d [%d-%d] %d [%d-%d]" mouseDown event::mx _bitBlock_[0] _bitBlock_[2] event::my _bitBlock_[1] _bitBlock_[3]) 2
-    forRange i 5
-        if (mouseDown                   \
-            && event::mx > _bitBlock_[0]  \
-            && event::mx < _bitBlock_[0] + _bitBlock_[2]  \
-            && event::my > _bitBlock_[1]  \
-            && event::my < _bitBlock_[1] + _bitBlock_[3]  \
-        )
-            mouseDown = false
+    flux::Text $0 $1 $3 3
+    _bitBlock_ = {$0 + 50, $1, bitBlockSize, bitBlockSize}
+
+    if ($4) bits = $4
+    else bits = 8
+    ;;
+
+    forRange i bits
+        if (isClicked(_bitBlock_[0],_bitBlock_[1],bitBlockSize,bitBlockSize))
             return _value_ ^ (1 << i);
         end
         if (_value_ & (1 << i))
@@ -76,8 +178,23 @@ bitEditor = function
         end
         _bitBlock_[0] = _bitBlock_[0] + 5 + bitBlockSize
     end
-    flux::Text _bitBlock_[0] _bitBlock_[1] (str::format "%02x (%u)" bitValue bitValue) 2
+    flux::Text _bitBlock_[0] _bitBlock_[1] (str::format "%02x (%u)" _value_ _value_) 2
     return -1
+end
+# -----------------------------------------------------------------------------
+buttonColor = {60,60,80,255}
+buttonColorOuter = {200,200,200,255}
+Button = function # x,y,w,h,caption
+    _rect_ = {$0, $1, $2, $3}
+    _rect_outer_ = {$0 - 1, $1 - 1, $2 + 2, $3 + 2}
+    flux::DrawRect _rect_outer_ buttonColorOuter 0
+    flux::DrawRect _rect_ buttonColor 1
+    flux::Text ($0 + 5) ($1 + 5 ) $4 2
+
+    if (isClicked($0, $1, $2, $3))
+        return 1
+    end
+    return 0
 end
 # -----------------------------------------------------------------------------
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
@@ -103,55 +220,19 @@ InitRects = function
     end
 
 end
-
-
-
-# -----------------------------------------------------------------------------
-runbeat = function
-    beat::close
-    if (beat::open == 0)
-        error "Failed to open Beat!"
-        return
-    end
-    f = beatScript
-    if ((beat::play f) == 0)
-        error "Failed to play:" f
-    end
-    bitValue = 2
-    beat::setA bitValue
-end
-# -----------------------------------------------------------------------------
-run = function
-    beat::close
-    if (beat::open == 0)
-        error "Failed to open Beat!"
-        return
-    end
-//     if ((beat::play "d=t*465/(43+6*(t>>15&3^1));return ((d/4&t>>6)+d/2&127)+(d/6&127)") == 0)
-if ((beat::play "seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63) ") == 0)
-        error "Failed to play Beat!"
-    end
-end
-
-test = function
-t = beat::t
-
-seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63)
-end
 # -----------------------------------------------------------------------------
 OnInit = function
     print "-------- DLS Flux Main --------"
 
     flux::size WIDTH HEIGTH WIDTH HEIGTH
     InitRects
-    runbeat
+    LoadBeat 0 0
 end
 
 OnUpdate = function
     beat::syncVars
-    t++
-    v = beat::value / 3
-    r  = BeatRects[t % BEATBARS]; r.h = v; r.y = baseY - r.h
+    v = beat::value
+    r  = BeatRects[beat::t % BEATBARS]; r.h = v; r.y = baseY - r.h
 end
 
 
@@ -160,26 +241,45 @@ BEAT_COLOR = { 20 20 200 255}
 BEAT_COLOR_2 = { 200 20 20 255}
 
 OnRender = function
-    _new_ = bitEditor(20,200,bitValue);
-    if (_new_ > -1)
-        bitValue = _new_
-        beat::setA bitValue
-    end
-    flux::BatchRect BeatRects BeatColors BeatFilled
-//     forRange i BEATBARS
-//         if (i == t % BEATBARS)
-//             flux::DrawRect BeatRects[i] BEAT_COLOR_2 1
-//         else
-//             flux::DrawRect BeatRects[i] BEAT_COLOR 1
-//         end
-//     end
 
-//     flux::DrawFPS 10 30 2;
-//     flux::Text 120 30 (str::format "mouse: %d %d" event::mx event::my) 2
+    flux::BatchRect BeatRects BeatColors BeatFilled
+
+    _new_ = bitEditor(20,70,ValueA,"a=");
+    if (_new_ > -1)
+        ValueA = _new_
+        beat::setA ValueA
+    end
+
+    _new_ = bitEditor(20,100,ValueB,"b=");
+    if (_new_ > -1)
+        ValueB = _new_
+        beat::setB ValueB
+    end
+    _new_ = bitEditor(20,130,ValueC,"c=");
+    if (_new_ > -1)
+        ValueC = _new_
+        beat::setC ValueC
+    end
+    _new_ = bitEditor(20,160,ValueD,"d=");
+    if (_new_ > -1)
+        ValueD = _new_
+        beat::setD ValueD
+    end
+    _new_ = bitEditor(20,190,ValueE,"e=");
+    if (_new_ > -1)
+        ValueE = _new_
+        beat::setE ValueE
+    end
+
     # bad practice better define the arrays somewhere else !
     flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
-    flux::Text 10 60 caption 4
-    flux::Text 10 100 (str::format "bytebeat test: %u %.4f" beat::t beat::value) 1.4
+    flux::Text 10 30 (str::format "bytebeat: %s" Beats[Beat][1]) 1.4
+    flux::Text (WIDTH - 250) (HEIGTH - 15) (str::format "t: %12u v: %03u" beat::t beat::value) 1.4
+
+    if Button(500,70,140,25,"Panic")
+        beat::setABCDE(0,0,0,0,0)
+        ValueA  = 0; ValueB = 0; ValueC = 0; ValueD = 0, ValueE = 0
+    end
 end
 
 # -----------------------------------------------------------------------------

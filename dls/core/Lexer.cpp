@@ -44,9 +44,7 @@ namespace DLS {
             // ---------- Comment `//` and `--` ---------------
             if (tokens.size() == 0  ||  !isContinueToken(tokens.back()) ) {
                 if (
-                    (peek() == '-' && peekNext() == '-' ) ||
-                    (peek() == '/' && peekNext() == '/' )
-                ) {
+                    (peek() == '-' && peekNext() == '-' ) ) {
                     advance();advance(); //eat 2
                     while ( peek() != '\0') {
                         if (peek() == '\n' ) {
@@ -59,6 +57,19 @@ namespace DLS {
                     continue;
                 }
             }
+            if ( (peek() == '/' && peekNext() == '/' ) ) {
+                advance();advance(); //eat 2
+                while ( peek() != '\0') {
+                    if (peek() == '\n' ) {
+                        advance();
+                        tokens.push_back({TokenType::EOLToken, "\n"});
+                        break; //end of line
+                    }
+                    advance();
+                }
+                continue;
+            }
+
 
             // ----------------------------------------------------------------
             if (peek() == '>' && peekNext() == '=') { advance();advance(); tokens.push_back({TokenType::GreaterEqual, ">="}); continue; }

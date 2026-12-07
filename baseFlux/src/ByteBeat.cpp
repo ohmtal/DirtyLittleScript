@@ -29,6 +29,8 @@ ByteBeat::ByteBeat()
         {"a", DLS::makeLink(&custom_a)},
         {"b", DLS::makeLink(&custom_b)},
         {"c", DLS::makeLink(&custom_c)},
+        {"d", DLS::makeLink(&custom_d)},
+        {"e", DLS::makeLink(&custom_e)},
     };
 }
 
@@ -164,26 +166,42 @@ namespace DLS::Beat {
 
         FunctionMap::RegisterFunction("beat::setB", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 1) return false;
-            byteBeat.custom_b = args[0].getU8();
-            ret = Value(byteBeat.custom_a);
+            byteBeat.custom_b.store(args[0].getU8(), std::memory_order_relaxed);
+            ret = Value(byteBeat.custom_b);
             return true;
         }, "U8 beat::setB - set custom value for bytebeat variable b");
 
         FunctionMap::RegisterFunction("beat::setC", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 1) return false;
-            byteBeat.custom_b = args[0].getU8();
-            ret = Value(byteBeat.custom_a);
+            byteBeat.custom_c.store(args[0].getU8(), std::memory_order_relaxed);
+            ret = Value(byteBeat.custom_c);
             return true;
         }, "U8 beat::setC - set custom value for bytebeat variable c");
 
-        FunctionMap::RegisterFunction("beat::setABC", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 3) return false;
-            byteBeat.custom_a = args[0].getU8();
-            byteBeat.custom_b = args[1].getU8();
-            byteBeat.custom_b = args[2].getU8();
-            ret = Value(byteBeat.custom_a);
+        FunctionMap::RegisterFunction("beat::setD", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 1) return false;
+            byteBeat.custom_d.store(args[0].getU8(), std::memory_order_relaxed);
+            ret = Value(byteBeat.custom_d);
             return true;
-        }, "U8 beat::setABC - set the custom values for bytebeat a,b,c");
+        }, "U8 beat::setC - set custom value for bytebeat variable c");
+
+        FunctionMap::RegisterFunction("beat::setE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 1) return false;
+            byteBeat.custom_e.store(args[0].getU8(), std::memory_order_relaxed);
+            ret = Value(byteBeat.custom_e);
+            return true;
+        }, "U8 beat::setC - set custom value for bytebeat variable c");
+
+        FunctionMap::RegisterFunction("beat::setABCDE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 5) return false;
+            byteBeat.custom_a.store(args[0].getU8(), std::memory_order_relaxed);
+            byteBeat.custom_b.store(args[1].getU8(), std::memory_order_relaxed);
+            byteBeat.custom_c.store(args[2].getU8(), std::memory_order_relaxed);
+            byteBeat.custom_d.store(args[3].getU8(), std::memory_order_relaxed);
+            byteBeat.custom_e.store(args[4].getU8(), std::memory_order_relaxed);
+            ret = Value(1);
+            return true;
+        }, "U8 beat::setABCDE - set all custom values");
 
     }
 
