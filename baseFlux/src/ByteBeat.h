@@ -26,12 +26,19 @@ public:
     uint32_t getT() {return atomicT;}
     uint8_t getValue() {return (atomicBeat);}
 
+    // custom parameters:
+    std::atomic<uint8_t>  custom_a = 0;
+    std::atomic<uint8_t>  custom_b = 0;
+    std::atomic<uint8_t>  custom_c = 0;
+
 private:
     static void SDLCALL BytebeatCallback(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount);
     void FillBuffer(uint8_t *buffer, int length);
 
     SDL_AudioStream *byteBeatStream = nullptr;
     uint32_t t = 0;
+
+
     // uint8_t beat_value = 0;
     bool paused = true;
 
@@ -46,10 +53,7 @@ private:
 };
 
 namespace DLS::Beat {
-
-
     void RegisterGlobals();
     void RegisterFunctions();
     void ShutDown();
-
 }

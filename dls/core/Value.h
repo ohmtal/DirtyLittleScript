@@ -46,10 +46,12 @@ namespace DLS {
         // ------------------
         Value() { type = ValueType::None;  }
         Value(F64 val) { type = ValueType::Double; d = val; }
+        Value(F32 val) { type = ValueType::Double; d = (F64)val; }
         Value(S32 val) { type = ValueType::Long; l = (S64)val; }
         Value(U32 val) { type = ValueType::Long; l = (S64)val; }
         Value(U8 val)  { type = ValueType::Long; l = (S64)val; }
         Value(S64 val) { type = ValueType::Long; l = val; }
+        Value(bool val) { type = ValueType::Long; l = val ? 1 : 0; }
         Value(size_t val) { type = ValueType::Long; l = (S64)val; }
         Value(std::string val) { type = ValueType::String; strId = StringTable::insert(val); }
         Value(void* val) { type = ValueType::Pointer; p = val; }

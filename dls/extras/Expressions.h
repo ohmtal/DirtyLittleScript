@@ -84,11 +84,11 @@ namespace DLS {
         return result;
     }
 
-   inline  Value RunExpression(CompiledExpression& compiled) {
+   inline  Value RunExpression(CompiledExpression& compiled, bool syncToVM = true, bool syncFromVM = true) {
         if (!compiled.isValid) return Value();
-        compiled.syncToVM();
+        if (syncToVM) compiled.syncToVM();
         Value res = Run(compiled.vm, true);
-        compiled.syncFromVM();
+        if (syncFromVM) compiled.syncFromVM();
         return res;
     }
 

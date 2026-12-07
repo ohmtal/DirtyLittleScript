@@ -6,18 +6,46 @@
 //-----------------------------------------------------------------------------
 #pragma once
 
+#include <atomic>
 #include <vector>
+#include <type_traits>
 #include <functional>
 #include <unordered_map>
 #include "Value.h"
 
 namespace DLS::Marshall {
 
+    template <typename T>
+    struct is_std_atomic : std::false_type {};
+
+    template <typename T>
+    struct is_std_atomic<std::atomic<T>> : std::true_type {};
+
+
+
     template <typename MemberType>
     constexpr auto doSave = [](void* fieldPtr, const Value& src) {
         MemberType* m_ptr = reinterpret_cast<MemberType*>(fieldPtr);
+        if constexpr (is_std_atomic<MemberType>::value) {
+            using InnerType = typename MemberType::value_type;
 
-        if constexpr (std::is_same_v<MemberType, double>) {
+            if constexpr (std::is_same_v<InnerType, double>) {
+                m_ptr->store(src.getDouble(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, float>) {
+                m_ptr->store(src.getFloat(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, S64>) {
+                m_ptr->store(src.getLong(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, U32>) {
+                m_ptr->store(src.getUInt(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, U8>) {
+                m_ptr->store(src.getU8(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, S32>) {
+                m_ptr->store(src.getInt(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, bool>) {
+                m_ptr->store(src.getBool(), std::memory_order_relaxed);
+            }
+
+        } else if constexpr (std::is_same_v<MemberType, double>) {
             *m_ptr = src.getDouble();
         } else if constexpr (std::is_same_v<MemberType, float>) {
             *m_ptr = src.getFloat();
@@ -49,7 +77,10 @@ namespace DLS::Marshall {
     template <typename MemberType>
     constexpr auto doLoad = [](const void* fieldPtr, Value& dest) {
         const MemberType* m_ptr = reinterpret_cast<const MemberType*>(fieldPtr);
-        if constexpr (std::is_same_v<MemberType, double>) {
+        if constexpr (is_std_atomic<MemberType>::value) {
+            auto val = m_ptr->load(std::memory_order_relaxed);
+            dest = Value(val);
+        } else if constexpr (std::is_same_v<MemberType, double>) {
             dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, float>) {
             dest = Value(*m_ptr);

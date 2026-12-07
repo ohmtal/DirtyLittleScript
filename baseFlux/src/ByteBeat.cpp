@@ -26,6 +26,9 @@ ByteBeat::ByteBeat()
 {
      linkVars = {
         {"t", DLS::makeLink(&t)},
+        {"a", DLS::makeLink(&custom_a)},
+        {"b", DLS::makeLink(&custom_b)},
+        {"c", DLS::makeLink(&custom_c)},
     };
 }
 
@@ -37,19 +40,11 @@ void ByteBeat::FillBuffer(uint8_t *buffer, int length) {
     }
 
     for (int i = 0; i < length; i++) {
-        // // const DLS::Value& value = RunExpression(scriptExpression);
-        // // uint8_t beat_value = static_cast<uint8_t>(value.getU8());
-        // // // static_cast<uint8_t>(t * ((t >> 12 | t >> 8) & 63 & t >> 4));
-        // // buffer[i] = beat_value;
-
-        uint8_t beat_value = RunExpression(scriptExpression).getU8();
+        uint8_t beat_value = RunExpression(scriptExpression, true, false).getU8();
         buffer[i] = beat_value;
-
-
         t++;
-
-        // atomicBeat.store(beat_value, std::memory_order_relaxed);
-        // atomicT.store(t, std::memory_order_relaxed);
+        atomicBeat.store(beat_value, std::memory_order_relaxed);
+        atomicT.store(t, std::memory_order_relaxed);
     }
 }
 // -----------------------------------------------------------------------------
@@ -81,6 +76,10 @@ bool ByteBeat::Open() {
 // -----------------------------------------------------------------------------
 void ByteBeat::Close() {
     if (!byteBeatStream) return;
+
+    // reset customs
+    custom_a = custom_b = custom_c = 0;
+
     SDL_DestroyAudioStream(byteBeatStream);
     byteBeatStream = nullptr;
 }
@@ -155,6 +154,36 @@ namespace DLS::Beat {
             return true;
         }, "U8 beat::syncVars - sync beat::t and beat::value - and also return beat::value");
 
+        // Custom parameters
+        FunctionMap::RegisterFunction("beat::setA", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 1) return false;
+            byteBeat.custom_a.store(args[0].getU8(), std::memory_order_relaxed);
+            ret = Value(byteBeat.custom_a);
+            return true;
+        }, "U8 beat::setA - set custom value for bytebeat variable a");
+
+        FunctionMap::RegisterFunction("beat::setB", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 1) return false;
+            byteBeat.custom_b = args[0].getU8();
+            ret = Value(byteBeat.custom_a);
+            return true;
+        }, "U8 beat::setB - set custom value for bytebeat variable b");
+
+        FunctionMap::RegisterFunction("beat::setC", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 1) return false;
+            byteBeat.custom_b = args[0].getU8();
+            ret = Value(byteBeat.custom_a);
+            return true;
+        }, "U8 beat::setC - set custom value for bytebeat variable c");
+
+        FunctionMap::RegisterFunction("beat::setABC", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() != 3) return false;
+            byteBeat.custom_a = args[0].getU8();
+            byteBeat.custom_b = args[1].getU8();
+            byteBeat.custom_b = args[2].getU8();
+            ret = Value(byteBeat.custom_a);
+            return true;
+        }, "U8 beat::setABC - set the custom values for bytebeat a,b,c");
 
     }
 

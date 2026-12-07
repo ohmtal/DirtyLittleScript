@@ -1,0 +1,205 @@
+# ~~~ Baseflux using Marshalling ~~~
+# Events: OnRender, OnKey and OnMouse
+# Vars  : event::mx, event::my, event::type, event::key, event::mod, event::button
+#       : flux::ft
+# func  : flux::size, flux::maxfps, flux::Close, flux::Text, flux::DrawRect,
+#       : flux::DrawFPS
+
+
+caption = "DLS Baseflux Beat"
+
+SDL_EVENT_KEY_DOWN = 0x300
+SDL_EVENT_MOUSE_BUTTON_DOWN = 1025
+SDL_EVENT_MOUSE_BUTTON_UP = 1026
+SDL_EVENT_MOUSE_WHEEL = 1027
+SDLK_ESCAPE     = 0x0000001b
+SDLK_PAGEDOWN   = 0x4000004e
+SDLK_RIGHT      = 0x4000004f
+SDLK_LEFT       = 0x40000050
+SDLK_DOWN       = 0x40000051
+SDLK_UP         = 0x40000052
+
+WIDTH  = 800.0
+HEIGTH = 450.0
+COUNT  = 300
+BEATBARS  = 7
+
+COLOR::CYAN = {0 255 255}
+
+RW = 50
+RH = 40
+
+t = 0
+
+beatScript = "((t * ((t >> 10) & a)) ^ (t >> 3))";
+// beatScript = "((t * (((t >> 9) & (a & 15)) + 1)) ^ (t >> (3 + (a >> 6))))";
+// beatScript = "((t * (((t >> 10) ^ (a & 15)) + 1)) & (t >> (2 + (a >> 5))))";
+// beatScript = "((t >> ((t >> 10) & (a & 7))) ^ (t >> 3))";
+//      (((t * ((t >> 10) & a)) & 128) ? -1 : 1) * (t * ((t >> 10) & a))
+// beatScript = "a = ((t * ((t >> 10) & a)) & 128); if (a) return (t * ((t >> 10) & a)) * -1 else (t * ((t >> 10) & a));;";
+// drumScript = "((a >> ((t >> 10) & 7)) & 1) * (t * 5) | (t >> 4)"
+drumScript = "(((a >> ((t >> 10) & 7)) & 1) * (t * 5) | (t >> 4)) & 255"
+syntScript = "((t * 3) ^ ((t >> 2) & a)) + (t >> 5)"
+combined   = "((t * ((t >> 11) & a)) & ((t >> 8) | b))"
+
+# -----------------------------------------------------------------------------
+mouseDown = 0
+# -----------------------------------------------------------------------------
+bitEditorX    = 100
+bitEditorY    = 200
+bitBlockSize  = 20
+bitValue      = 0
+bitCurVar     = "a"
+
+bitOnColor    = {220 20 20 255}
+bitOffColor   = { 20 20 20 255}
+
+
+// sometime i miss parameters *lol*
+bitEditor = function
+
+    bitBlock = {bitEditorX, bitEditorY, bitBlockSize, bitBlockSize}
+    flux::Text 120 20 (str::format "mouse: %d %d [%d-%d] %d [%d-%d]" mouseDown event::mx bitBlock[0] bitBlock[2] event::my bitBlock[1] bitBlock[3]) 2
+    forRange i 5
+        if (mouseDown                   \
+            && event::mx > bitBlock[0]  \
+            && event::mx < bitBlock[0] + bitBlock[2]  \
+            && event::my > bitBlock[1]  \
+            && event::my < bitBlock[1] + bitBlock[3]  \
+        )
+            bitValue = bitValue ^ (1 << i);
+            if (bitCurVar == "b")
+                beat::setB bitValue
+            elif (bitCurVar == "c")
+                beat::setC bitValue
+            else
+                beat::setA bitValue
+            end
+            mouseDown = false
+        end
+        if (bitValue & (1 << i))
+            flux::DrawRect bitBlock bitOnColor 1
+        else
+            flux::DrawRect bitBlock bitOffColor 1
+        end
+        bitBlock[0] = bitBlock[0] + 5 + bitBlockSize
+    end
+    flux::Text bitBlock[0] bitBlock[1] (str::format "%02x (%u)" bitValue bitValue) 2
+end
+# -----------------------------------------------------------------------------
+# ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
+OnSetup = function
+    flux::EnableVSync = false,
+    flux::Company = "FluxCompany"
+    flux::Caption = "The flux is here"
+    flux::Version = "0.261207"
+#     print " -------- SETUP 1 count" debug::arraycount
+    flux::clearColor = { 255 5 5 255 }
+#     print " -------- SETUP 2 count" debug::arraycount
+end
+
+
+# -----------------------------------------------------------------------------
+InitRects = function
+    bw = ((WIDTH - BEATBARS) / BEATBARS)
+    baseY = HEIGTH - 20
+    forRange i BEATBARS
+        BeatRects[i] = Rect::new { (i * (bw + 1)) (baseY - 5) bw 5.0 }
+        BeatColors[i] = Color::new { (math::random 0 255) (math::random 0 255) (math::random 0 255) 255 }
+        BeatFilled[i] = 1
+    end
+
+end
+
+
+
+# -----------------------------------------------------------------------------
+runbeat = function
+    beat::close
+    if (beat::open == 0)
+        error "Failed to open Beat!"
+        return
+    end
+    f = beatScript
+    if ((beat::play f) == 0)
+        error "Failed to play:" f
+    end
+    bitValue = 2
+    beat::setA bitValue
+end
+# -----------------------------------------------------------------------------
+run = function
+    beat::close
+    if (beat::open == 0)
+        error "Failed to open Beat!"
+        return
+    end
+//     if ((beat::play "d=t*465/(43+6*(t>>15&3^1));return ((d/4&t>>6)+d/2&127)+(d/6&127)") == 0)
+if ((beat::play "seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63) ") == 0)
+        error "Failed to play Beat!"
+    end
+end
+
+test = function
+t = beat::t
+
+seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63)
+end
+# -----------------------------------------------------------------------------
+OnInit = function
+    print "-------- DLS Flux Main --------"
+
+    flux::size WIDTH HEIGTH WIDTH HEIGTH
+    InitRects
+    runbeat
+end
+
+OnUpdate = function
+    beat::syncVars
+    t++
+    v = beat::value / 3
+    r  = BeatRects[t % BEATBARS]; r.h = v; r.y = baseY - r.h
+end
+
+
+
+BEAT_COLOR = { 20 20 200 255}
+BEAT_COLOR_2 = { 200 20 20 255}
+
+OnRender = function
+    bitEditor
+    flux::BatchRect BeatRects BeatColors BeatFilled
+//     forRange i BEATBARS
+//         if (i == t % BEATBARS)
+//             flux::DrawRect BeatRects[i] BEAT_COLOR_2 1
+//         else
+//             flux::DrawRect BeatRects[i] BEAT_COLOR 1
+//         end
+//     end
+
+//     flux::DrawFPS 10 30 2;
+//     flux::Text 120 30 (str::format "mouse: %d %d" event::mx event::my) 2
+    # bad practice better define the arrays somewhere else !
+    flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
+    flux::Text 10 60 caption 4
+    flux::Text 10 100 (str::format "bytebeat test: %u %.4f" beat::t beat::value) 1.4
+end
+
+# -----------------------------------------------------------------------------
+
+OnKey = function
+    if event::type == SDL_EVENT_KEY_DOWN
+       if event::key == SDLK_ESCAPE ; flux::Close;;
+    end
+end
+
+OnMouse = function
+    if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
+        mouseDown = true
+    elif event::type == SDL_EVENT_MOUSE_BUTTON_UP
+        mouseDown = false
+
+    elif event::type == SDL_EVENT_MOUSE_WHEEL
+        print "wheel" event::wheelx event::wheely
+    end
+end

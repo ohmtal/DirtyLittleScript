@@ -21,7 +21,7 @@ SDLK_UP         = 0x40000052
 WIDTH  = 800.0
 HEIGTH = 450.0
 COUNT  = 300
-BEATBARS  = 8
+BEATBARS  = 7
 
 COLOR::CYAN = {0 255 255}
 
@@ -30,6 +30,7 @@ RH = 40
 
 t = 0
 
+
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
 OnSetup = function
     flux::EnableVSync = false,
@@ -37,7 +38,7 @@ OnSetup = function
     flux::Caption = "The flux is here"
     flux::Version = "0.261109.01"
 #     print " -------- SETUP 1 count" debug::arraycount
-    flux::clearColor = { 30 50 50 255 }
+    flux::clearColor = { 5 5 15 255 }
 #     print " -------- SETUP 2 count" debug::arraycount
 end
 

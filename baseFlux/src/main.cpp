@@ -185,6 +185,8 @@ void onDraw(SDL_Renderer* renderer) {
             }
             ImGui::MenuItem("---");
             if (ImGui::MenuItem("TestThread with Expression")) testThread();
+            ImGui::MenuItem("---");
+            if (ImGui::MenuItem("Quit")) app.TerminateApplication();
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu("Scripts")) {
