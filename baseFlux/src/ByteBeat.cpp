@@ -107,6 +107,16 @@ bool ByteBeat::Play(std::string script) {
     return SDL_ResumeAudioStreamDevice(byteBeatStream);
 }
 // -----------------------------------------------------------------------------
+float ByteBeat::getVolume(){
+    if (!byteBeatStream) return -1.f;
+    return SDL_GetAudioStreamGain(byteBeatStream);
+}
+bool ByteBeat::setVolume(float vol){
+    if (!byteBeatStream) return false;
+    SDL_SetAudioStreamGain(byteBeatStream, vol);
+    return true;
+}
+// -----------------------------------------------------------------------------
 // DLS
 // -----------------------------------------------------------------------------
 namespace DLS::Beat {
@@ -136,6 +146,15 @@ namespace DLS::Beat {
             ret = Value(byteBeat.Pause());
             return true;
         }, "bool beat::pause");
+
+        FunctionMap::RegisterFunction("beat::volume", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() > 0) {
+                if (!byteBeat.setVolume(args[0].getFloat())) return false;
+                ret = Value(byteBeat.getVolume());
+            }
+            ret = Value(byteBeat.getVolume());
+            return true;
+        }, "bool beat::volume [float 0..1f] - if no parameter supplied it return the current volume");
 
         FunctionMap::RegisterFunction("beat::play", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 1 || !args[0].isString()) {

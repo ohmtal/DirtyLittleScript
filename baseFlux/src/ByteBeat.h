@@ -23,6 +23,10 @@ public:
     bool Pause();
     bool Play(std::string script);
 
+    float getVolume();
+    bool setVolume(float vol);
+
+
     uint32_t getT() {return atomicT;}
     uint8_t getValue() {return (atomicBeat);}
 
@@ -50,6 +54,8 @@ private:
 
     std::atomic<uint32_t> atomicT;
     std::atomic<uint8_t> atomicBeat;
+
+
 
 
 };
