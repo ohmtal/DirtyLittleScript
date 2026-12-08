@@ -79,6 +79,8 @@ namespace DLS{
             case TokenType::LocalStackId:   return "LocalStackId";
             case TokenType::Question:       return "Question";
             case TokenType::Colon:          return "Colon";
+            case TokenType::Not:            return "Not";
+            case TokenType::Tilde:          return "Tilde";
 
             case TokenType::Semicolon:      return "Semicolon";
             case TokenType::EOLToken:       return "EOLToken";
@@ -139,9 +141,19 @@ namespace DLS{
         ;
     }
 
-
+    bool isUnAry(const Token& op) {
+        return op.mType == TokenType::Minus
+        || op.mType == TokenType::Not
+        || op.mType == TokenType::Tilde
+        ;
+    }
 
     bool isContinueToken(const Token& op) {
+        // unary
+        if (isUnAry(op)) {
+            return true;
+        }
+
         return op.mType != TokenType::EOFToken
         && op.mType != TokenType::RParen
         && op.mType != TokenType::Semicolon

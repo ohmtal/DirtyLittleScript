@@ -340,7 +340,9 @@ while `foo = function; return 1;; print foo` works fine.
 
 - [X] really miss TernaryExpression ?: \o/
 
-- [ ] `t*(t&16384?7:5)*(3-(3&t>>9)+(3&t>>8))>>(3&-t>>(t&4096?2:16))|t>>3` 
+
+- [X] Unary "!" and "-" and "~" is missing 
+- [X] `t*(t&16384?7:5)*(3-(3&t>>9)+(3&t>>8))>>(3&-t>>(t&4096?2:16))|t>>3` 
     - because i have no unary : unhandled token "-"
     - i have fixed this in DreiZehn but do i also get it here without Ast? must! 
     - MUST have also the unaray "!" NOT 
@@ -348,7 +350,6 @@ while `foo = function; return 1;; print foo` works fine.
         
         
 ## maybe :
-- [ ] Unary "!" and "-" and "~" is missing 
 
 - [ ] save tape
     - SymbolTable

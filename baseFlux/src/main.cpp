@@ -186,9 +186,9 @@ void onDraw(SDL_Renderer* renderer) {
             if (ImGui::MenuItem("Dump Tape")) {
                 DLS::Flux::DumpTape();
             }
-            ImGui::MenuItem("---");
+             ImGui::Separator();
             if (ImGui::MenuItem("TestThread with Expression")) testThread();
-            ImGui::MenuItem("---");
+             ImGui::Separator();
             if (ImGui::MenuItem("Quit")) app.TerminateApplication();
             ImGui::EndMenu();
         }

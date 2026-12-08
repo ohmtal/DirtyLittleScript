@@ -12,6 +12,7 @@
 namespace DLS{
 
 #define PRECEDENCE_ASSIGN   2
+#define PRECEDENCE_UNARY   85
 
 // -------------------------------------------------------------------------
 void Parser::PrintParseError(const std::string& message
@@ -25,9 +26,16 @@ void Parser::PrintParseInfo(const std::string& message
 // -------------------------------------------------------------------------
 int Parser::getPrecedence(TokenType type){
     if (isInlineMathType(type)) return 100;
+
+    if (type == TokenType::Minus
+        || type == TokenType::Not
+        || type == TokenType::Tilde) return PRECEDENCE_UNARY;
+
+
     if (type == TokenType::Mul || type == TokenType::Div ||
         type == TokenType::Modulo ) return 90;
-    if (type == TokenType::Plus || type == TokenType::Minus) return 80;
+    // if (type == TokenType::Plus || type == TokenType::Minus) return 80;
+    if (type == TokenType::Plus ) return 80;
     if (type == TokenType::SHL || type == TokenType::SHR) return 70;
 
     if (type == TokenType::Less || type == TokenType::Greater ||
@@ -70,6 +78,20 @@ bool Parser::parsePrimary() {
             if (!parseStringLiteral()) return false;
         }
         break;
+        // ~~~~ Unary ~~~~
+        case TokenType::Not:
+        case TokenType::Tilde:
+        case TokenType::Minus: {
+            advance(); // eat '-'
+
+            if (!parseMath(PRECEDENCE_UNARY)) {
+                PrintParseError("Failed to parse Unary expression.");
+                return false;
+            }
+            vm->emitCode(op_unary);
+            vm->emitTapeChunk((U32)curType);;
+            break;
+        }
         // ~~~~ LParen/RParen () ~~~~
         case TokenType::LParen: {
             if (!parseParen()) return false;

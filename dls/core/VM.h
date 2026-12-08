@@ -415,6 +415,7 @@ namespace DLS {
     X(op_sub,            0, "math -") \
     X(op_mul,            0, "math *") \
     X(op_div,            0, "math /") \
+    X(op_unary,          1, "math unaray - ! ~") \
     X(op_modulo,         0, "math %") \
     X(op_assign_add,     0, "math +=") \
     X(op_assign_sub,     0, "math -=") \

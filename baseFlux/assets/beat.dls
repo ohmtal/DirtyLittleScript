@@ -1,4 +1,4 @@
-# ~~~ Baseflux using Marshalling ~~~
+# ~~~ Baseflux using 8000Hz U8 ByteBeat ~~~
 # Events: OnRender, OnKey and OnMouse
 # Vars  : event::mx, event::my, event::type, event::key, event::mod, event::button
 #       : flux::ft
@@ -8,6 +8,7 @@
 
 caption = "DLS Baseflux Beat"
 
+# i wrote a tool for sdl const register but ...
 SDL_EVENT_KEY_DOWN = 0x300
 SDL_EVENT_MOUSE_BUTTON_DOWN = 1025
 SDL_EVENT_MOUSE_BUTTON_UP = 1026

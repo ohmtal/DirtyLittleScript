@@ -148,8 +148,8 @@ namespace DLS {
     }; //Value
 
     static const Value ValueNull = Value(0);
-    static const Value ValueDoubleNull = Value(0.0);
     static const Value ValueEmpty = Value();
+    static const Value ValueNaN = Value(NaN);
 
 } //namespace
 

@@ -11,7 +11,7 @@
 
 namespace DLS{
 
-    enum class TokenType {
+    enum class TokenType : U8{
         Identifier
         , NumberLiteral
         , Assign
@@ -46,6 +46,8 @@ namespace DLS{
         , LocalStackId
         , Question
         , Colon
+        , Not
+        , Tilde
         , NoToken // for peekPrev pos < 1
         , EOLToken
         , EOFToken

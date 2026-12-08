@@ -171,12 +171,10 @@ namespace DLS {
 
             // --- Normal number
             if ( std::isdigit(peek()) || (peek() == '.' && std::isdigit(peekNext()))
-                || (peek() == '-' && std::isdigit(peekNext()))
             ) {
                 std::string num;
                 bool hasDot = false;
                 bool hasExponent = false;
-                U32 needle = 0;
 
                 while (peek() != '\0') {
                     char c = peek();
@@ -191,9 +189,6 @@ namespace DLS {
                     else if (c == 'f' && hasDot && !hasExponent) {
                         advance();
                     }
-                    else if (c == '-' && needle == 0) {
-                        num += advance();
-                    }
                     else if ((c == 'e' || c == 'E') && !hasExponent) {
                         hasExponent = true;
                         num += advance();
@@ -204,7 +199,6 @@ namespace DLS {
                     else {
                         break;
                     }
-                    needle++;
                 }
                 tokens.push_back({TokenType::NumberLiteral, num});
                 continue;
@@ -341,6 +335,8 @@ namespace DLS {
             if (peek() == '.') { advance(); tokens.push_back({TokenType::Dot, "."}); continue; }
             if (peek() == '?') { advance(); tokens.push_back({TokenType::Question, "?"}); continue; }
             if (peek() == ':') { advance(); tokens.push_back({TokenType::Colon, ":"}); continue; }
+            if (peek() == '!') { advance(); tokens.push_back({TokenType::Not, "!"}); continue; }
+            if (peek() == '~') { advance(); tokens.push_back({TokenType::Tilde, "~"}); continue; }
 
 
 

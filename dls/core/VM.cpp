@@ -12,6 +12,7 @@
 
 #ifndef IMPLEMENT_DLS
 #include "VM.h"
+#include "Token.h"
 #endif
 
 namespace DLS {
@@ -26,7 +27,7 @@ namespace DLS {
         Add,
         Sub,
         Mul,
-        Div
+        Div,
     };
 
     template<MathOp Op>
@@ -960,6 +961,33 @@ namespace DLS {
             PUSH_STACK(subValue);
             DISPATCH();
         }
+        // ------------------------------------------
+        // UnAry
+        // ------------------------------------------
+        handle_op_unary: {
+            TokenType type = static_cast<TokenType>(advanceSlot());
+            Value& val = PEEK_STACK(0);
+            if (type == TokenType::Minus) {
+                if (val.isDouble()) {val.d *= -1.0; DISPATCH();}
+                if (val.isLong())   {val.l *= -1; DISPATCH();}
+                val = ValueNaN; DISPATCH();
+            }
+            else if (type == TokenType::Not) {
+                val = !val.getBool();
+                DISPATCH();
+            }
+            else if (type == TokenType::Tilde) {
+                if (val.isLong())   {val.l = ~val.l; DISPATCH();}
+                if (val.isDouble()) {val.d *= ~val.getLong(); DISPATCH();}
+                val = ValueNaN; DISPATCH();
+            }
+            // should be never reached!
+            val = ValueNaN;
+            DISPATCH();
+        }
+        // ------------------------------------------
+        // Return
+        // ------------------------------------------
         handle_op_return: {
             if (Variables.mFuncParameterStack.size() > 1)
                 Variables.mFuncParameterStack.pop_back();
