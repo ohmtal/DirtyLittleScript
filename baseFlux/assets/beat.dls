@@ -48,6 +48,9 @@ ValueE        = 0
 #   2    = preset count
 #   3..n = presets
 # -----------------------------------------------------------------------------
+// t*(t&16384?6:5)*(3+(3&t>>(t&2048?7:14)))>>(3&t>>9)|t>>2
+// RunBeat("t*(t&16384?a:b)*(5-(3&t>>(t&4096 ?c:d)))>>(3&t>>9)|t>>e",6,5,7,14,2);
+# -----------------------------------------------------------------------------
 Beat = 0
 BeatCount = 4
 CurrentScript = ""
@@ -159,7 +162,7 @@ bitEditorY    = 200
 bitBlockSize  = 20
 
 bitOnColor    = {220 20 20 255}
-bitOffColor   = { 20 20 20 255}
+bitOffColor   = { 30 30 30 255}
 
 bitEditor = function #  x,y,Value,Caption,[bits]
     _value_ = $2
@@ -171,7 +174,7 @@ bitEditor = function #  x,y,Value,Caption,[bits]
     ;;
 
     forRange i bits
-        if (isClicked(_bitBlock_[0],_bitBlock_[1],bitBlockSize,bitBlockSize))
+        if (mouseDown && isClicked(_bitBlock_[0],_bitBlock_[1],bitBlockSize,bitBlockSize))
             return _value_ ^ (1 << i);
         end
         if (_value_ & (1 << i))
@@ -199,8 +202,8 @@ floatEditor = function #  x,y,Value,Caption
     blips = 20
     blipsOn = int::cast(_value_ * blips)
     forRange i blips
-        if (isClicked(_block_[0],_block_[1],floatBlockW,floatBlockH))
-            return (i / blips)
+        if (mouseDown && isClicked(_block_[0],_block_[1],floatBlockW,floatBlockH))
+            return (i + 1) / blips
         end
         if (i < blipsOn)
             flux::DrawRect _block_ bitOnColor 1
@@ -255,6 +258,7 @@ end
 OnInit = function
     print("-------- DLS Flux Beat Box --------")
     print("- manually run a script: RunBeat(\"t & 255\")")
+    print("- load a preset LoadBeat(id,preset)")
 
     flux::size WIDTH HEIGTH WIDTH HEIGTH
     InitRects
@@ -306,12 +310,10 @@ OnRender = function
     _new_ = floatEditor(450,120,beat::volume(),"vol:");
     if (_new_ > -1)
         beat::volume(_new_)
-        print "new volume:" _new_
     end
 
 
 
-    # bad practice better define the arrays somewhere else !
     flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
     flux::Text 10 30 (str::format "bytebeat: %s" CurrentScript) 1.4
     flux::Text (WIDTH - 250) (HEIGTH - 15) (str::format "t: %12u v: %03u" beat::t beat::value) 1.4

@@ -210,16 +210,22 @@ namespace DLS {
 
             // ----------------------------------------------------------------
             // Identifier and Keywords scan
-            if (std::isalpha(peek()) || peek() == '_' || ( peek() == ':' && peekNext() == ':') ) {
+            if (std::isalpha(peek()) || peek() == '_'  ) {
                 std::string id;
 
-                if (peek() == ':'  ) {
-                    if (peekNext() == ':') {
-                        advance();
-                    }
-                }
 
-                while (std::isalnum(peek()) || peek() == '_' ||/* peek() == '.' ||*/ peek() == ':') {
+                while (std::isalnum(peek()) || peek() == '_' || peek() == ':') {
+
+                    // only double "::" allowed
+                    if ( peek() == ':' ) {
+                        if (peekNext() == ':' ) {
+                            id += advance();
+                            id += advance();
+                            continue;
+                        } else {
+                            break;
+                        }
+                    }
                     id += advance();
                 }
                 if (id == "if") { tokens.push_back({TokenType::If, "if"}); }

@@ -349,6 +349,11 @@ while `foo = function; return 1;; print foo` works fine.
     
         
         
+- [X] Same on DreiZehn! => `a=1;b=2;c=true?a:b` << Invalid Identifier: a:b
+    - why does it think it's an identifier ? 
+    - identifier should NOT start with ":"
+    - only double "::" inside allowed 
+    
 ## maybe :
 
 - [ ] save tape
