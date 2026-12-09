@@ -35,6 +35,10 @@ namespace DLS::Marshall {
                 m_ptr->store(src.getFloat(), std::memory_order_relaxed);
             } else if constexpr (std::is_same_v<InnerType, S64>) {
                 m_ptr->store(src.getLong(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, U64>) {
+                m_ptr->store(src.getU64(), std::memory_order_relaxed);
+            } else if constexpr (std::is_same_v<InnerType, size_t>) {
+                m_ptr->store((size_t)src.getU64(), std::memory_order_relaxed);
             } else if constexpr (std::is_same_v<InnerType, U32>) {
                 m_ptr->store(src.getUInt(), std::memory_order_relaxed);
             } else if constexpr (std::is_same_v<InnerType, U8>) {
@@ -53,6 +57,10 @@ namespace DLS::Marshall {
             *m_ptr = src.getLong();
         } else if constexpr (std::is_same_v<MemberType, S32>) {
             *m_ptr = src.getInt();
+        } else if constexpr (std::is_same_v<MemberType, U64>) {
+            *m_ptr = src.getU64();
+        } else if constexpr (std::is_same_v<MemberType, size_t>) {
+            *m_ptr = (size_t)src.getU64();
         } else if constexpr (std::is_same_v<MemberType, U32>) {
             *m_ptr = src.getUInt();
         } else if constexpr (std::is_same_v<MemberType, U8>) {
@@ -86,6 +94,10 @@ namespace DLS::Marshall {
             dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, S64>) {
             dest = Value(*m_ptr);
+        } else if constexpr (std::is_same_v<MemberType, U64>) {
+            dest = Value(*m_ptr);
+        } else if constexpr (std::is_same_v<MemberType, size_t>) {
+            dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, U32>) {
             dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, U8>) {
@@ -94,8 +106,8 @@ namespace DLS::Marshall {
             dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, bool>) {
             dest = Value(*m_ptr);
-        } else if constexpr (std::is_same_v<MemberType, const char *>) {
-            dest = Value(std::string(*m_ptr));
+        // } else if constexpr (std::is_same_v<MemberType, const char *>) {
+        //     dest = Value(std::string(*m_ptr));
         } else if constexpr (std::is_same_v<MemberType, std::string>) {
             dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, const char *>) {

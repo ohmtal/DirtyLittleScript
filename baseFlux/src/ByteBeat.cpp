@@ -1,5 +1,6 @@
 #include "ByteBeat.h"
 #include "DLSBaseFlux.h"
+#include "core/Trampolin.h"
 
 
 namespace DLS::Beat {
@@ -130,6 +131,11 @@ namespace DLS::Beat {
 
     }
 
+    // shorter :P
+    DEFINE_NS_FUNCTION(beat,setA,void,(U8 v),(),"beat::setA(U8)") {
+        byteBeat.custom_a.store(v, std::memory_order_relaxed);
+    }
+
     void RegisterFunctions() {
 
         FunctionMap::RegisterFunction("beat::open", [](VM& vm, ValueSpan args, Value& ret) -> bool {
@@ -176,12 +182,14 @@ namespace DLS::Beat {
         }, "U8 beat::syncVars - sync beat::t and beat::value - and also return beat::value");
 
         // Custom parameters
-        FunctionMap::RegisterFunction("beat::setA", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1) return false;
-            byteBeat.custom_a.store(args[0].getU8(), std::memory_order_relaxed);
-            ret = Value(byteBeat.custom_a);
-            return true;
-        }, "U8 beat::setA - set custom value for bytebeat variable a");
+
+
+        // FunctionMap::RegisterFunction("beat::setA", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     if (args.size() != 1) return false;
+        //     byteBeat.custom_a.store(args[0].getU8(), std::memory_order_relaxed);
+        //     ret = Value(byteBeat.custom_a);
+        //     return true;
+        // }, "U8 beat::setA - set custom value for bytebeat variable a");
 
         FunctionMap::RegisterFunction("beat::setB", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 1) return false;
@@ -204,6 +212,9 @@ namespace DLS::Beat {
             return true;
         }, "U8 beat::setC - set custom value for bytebeat variable c");
 
+
+
+        ;
         FunctionMap::RegisterFunction("beat::setE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 1) return false;
             byteBeat.custom_e.store(args[0].getU8(), std::memory_order_relaxed);

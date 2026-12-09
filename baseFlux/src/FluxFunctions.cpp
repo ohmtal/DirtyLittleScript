@@ -29,16 +29,29 @@ namespace DLS::Flux {
     }
 
     // "flux::maxfps" ;)
-    DEFINE_ENGINE_NS_FUNCTION(flux,maxfps, double,(S32 fps), (-1),"set / get the max fps. only set if fps >= 30 or 0") {
+    DEFINE_NS_FUNCTION(flux,maxfps, double,(S32 fps), (-1),"set / get the max fps. only set if fps >= 30 or 0") {
         double& l = app.getSettings().FpsLimit;
         if (fps >= 30 || fps == 0) l = (double) fps;
         return l;
+    }
+
+    DEFINE_NS_FUNCTION(Rect,print, void,(const SDL_FRect& rect), (),"print a rect to console") {
+        Tools::printf("%f,%f,%f,%f", rect.x,rect.y,rect.w,rect.h);
+    }
+    bool point3_print(const SDL_FPoint3& rect) {
+        // Tools::printf("%f,%f,%f,%f", rect.x,rect.y,rect.w,rect.h);
+        Tools::printf("%f,%f,%f", rect.x,rect.y,rect.z);
+        return true;
     }
 
 
 
     // -------------------------------------------------------------------------
     void RegisterFluxFunctions() {
+
+        // ---------------------------------------------------------------------
+         RegisterAutoFunction("Point3::print", &point3_print,std::make_tuple(),"Print a Point3");
+        // ---------------------------------------------------------------------
 
         FunctionMap::RegisterFunction("flux::var", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             if (args.size() < 1) return false;

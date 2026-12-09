@@ -11,6 +11,7 @@
 #include "core/Lexer.h"
 #include "core/Parser.h"
 #include "toolbox/Tools.h"
+#include "core/Trampolin.h"
 
 #include <fstream>
 #include <istream>
@@ -220,6 +221,15 @@ namespace DLS {
             vm.dumpTape(args.size() > 0 ? args[0].getUInt() : 0,args.size() > 1 ? args[1].getUInt() : OP_NO_OP);
             return true;
         }, "dump(print) the current tape.");
+
+        // ---------------------------------------------------------------------
+        // core::
+        // ---------------------------------------------------------------------
+        // love that :D
+        RegisterAutoFunction("core::time",&Tools::time,{},"core::time() get the current time as double.");
+        RegisterAutoFunction("core::unixtime",&Tools::time_seconds,{},"core::sec() get the current time as unix time stamp.");
+        // RegisterAutoFunction("std::strlen",&std::strlen,{},"strlen");
+        // not! :P RegisterAutoFunction("std::sprintf",&std::sprintf,{},"");
 
     } //<< Init
     // -------------------------------------------------------------------------

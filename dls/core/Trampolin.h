@@ -73,20 +73,17 @@ struct StructMarshallTraits {
     static constexpr bool isRegistered = false;
 };
 
-#define REGISTER_STRUCT_MARSHALL_ID(StructType, id) \
-template<> \
-struct StructMarshallTraits<StructType> { \
-    static constexpr bool isRegistered = true; \
-    static U16 getMarshallId() { return static_cast<U16>(id); } \
-}
 
-#define DECLARE_SCRIPT_STRUCT(StructType) \
-template<> \
-struct StructMarshallTraits<StructType> { \
-    static constexpr bool isRegistered = true; \
-    inline static U16 marshallId = 0xFFFF; \
-    static U16 getMarshallId() { return marshallId; } \
-}
+// unused
+// #define REGISTER_STRUCT_MARSHALL_ID(StructType, id) \
+// template<> \
+// struct StructMarshallTraits<StructType> { \
+//     static constexpr bool isRegistered = true; \
+//     static U16 getMarshallId() { return static_cast<U16>(id); } \
+// }
+
+
+
 
 
 template<typename StructType>
@@ -161,6 +158,11 @@ struct FunctionTraits<Ret(*)(Args...)> {
     using ArgsTuple = std::tuple<std::decay_t<Args>...>;
     static constexpr bool isMember = false;
 };
+
+
+template <typename R, typename... Args>
+struct FunctionTraits<R(*)(Args...) noexcept> : FunctionTraits<R(*)(Args...)> {};
+
 // =============================================================================
 // =============================================================================
 
@@ -227,28 +229,39 @@ void RegisterAutoFunction(
             return false;
         }
         return true;
-    });
+    }, usage.data());
+}
+
+} //namespace DLS
+
+// =============================================================================
+// Macros (not in namespace!!)
+// =============================================================================
+#define DECLARE_SCRIPT_STRUCT(StructType) \
+template<> \
+struct StructMarshallTraits<StructType> { \
+    static constexpr bool isRegistered = true; \
+    inline static U16 marshallId = 0xFFFF; \
+    static U16 getMarshallId() { return marshallId; } \
 }
 
 
-// =============================================================================
-// =============================================================================
-#define DEFINE_ENGINE_FUNCTION(name, retType, args, defaults, usage) \
+#define DEFINE_FUNCTION(name, retType, args, defaults, usage) \
 static retType _impl_##name args; \
 struct _reg_##name { \
     _reg_##name() { \
-        RegisterAutoFunction(#name, &_impl_##name, std::make_tuple defaults, #name #args " - " usage); \
+        DLS::RegisterAutoFunction(#name, &_impl_##name, std::make_tuple defaults, #name #args " - " usage); \
     } \
 }; \
 static _reg_##name _inst_##name; \
 static retType _impl_##name args
 
 
-#define DEFINE_ENGINE_NS_FUNCTION(ns, name, retType, args, defaults, usage) \
+#define DEFINE_NS_FUNCTION(ns, name, retType, args, defaults, usage) \
 static retType _impl_##ns##_##name args; \
 struct _reg_##ns##_##name { \
     _reg_##ns##_##name() { \
-        RegisterAutoFunction(#ns "::" #name, &_impl_##ns##_##name, std::make_tuple defaults, #ns "::" #name #args " - " usage); \
+        DLS::RegisterAutoFunction(#ns "::" #name, &_impl_##ns##_##name, std::make_tuple defaults, #ns "::" #name #args " - " usage); \
     } \
 }; \
 static _reg_##ns##_##name _inst_##ns##_##name; \
@@ -260,7 +273,7 @@ static retType _impl_##ns##_##name args
 static retType _impl_##name args; \
 struct _reg_##name { \
     _reg_##name() { \
-        RegisterAutoFunction(#name, &_impl_##name, std::make_tuple defaults, #name #args " - " usage); \
+        DLS::RegisterAutoFunction(#name, &_impl_##name, std::make_tuple defaults, #name #args " - " usage); \
     } \
 }; \
 static _reg_##name _inst_##name; \
@@ -269,4 +282,3 @@ static retType _impl_##name args
 
 
 
-} //namespace DLS

@@ -3,16 +3,20 @@
 // SPDX-License-Identifier: MIT
 //-----------------------------------------------------------------------------
 // SDLTypes
+// TODO constructor paramters with type or single values.
 //-----------------------------------------------------------------------------
 
 #include "SDL3/SDL.h"
 #include "core/Marshall.h" //NOTE: DLS: Object Test
+#include "core/Trampolin.h"
 #include "toolbox/ArenaAllocator.h" //NOTE: DLS: Object Test
 
 #include "DLSBaseFlux.h"
 #include "SDLTypes.h"
 
 #include "core/Objects.h"
+
+
 
 namespace DLS::Flux {
     // -----------------------------------------------------------------------------
@@ -84,6 +88,23 @@ namespace DLS::Flux {
 
     };
     // -------------------------------------------------------------------------
+    SDL_FRect* Rect_new(float x,float y,float w,float h)
+    // ,(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)")
+    {
+        ::SDL_FRect* p = new ::SDL_FRect();
+        *p={x,y,w,h};
+        DLS::GarbageList.Add(p);
+        return p;
+    };
+    // SDL_FRect* Rect_new(const ValueVector& v)
+    // // ,(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)")
+    // {
+    //     ::SDL_FRect* p = new ::SDL_FRect();
+    //     // *p={x,y,w,h};
+    //     DLS::GarbageList.Add(p);
+    //     return p;
+    // };
+    // -------------------------------------------------------------------------
     void RegisterSDLTypes() {
 
 
@@ -116,11 +137,15 @@ namespace DLS::Flux {
         frectTranslator->registerField("h", &SDL_FRect::h);
         SDL_FRectID = RegisterStructTranslator(frectTranslator);
 
+       // break my Array constuctor ! so i named it new2
+        RegisterAutoFunction("Rect::new2",&Rect_new,std::make_tuple(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)");
+
         FunctionMap::RegisterFunction("Rect::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             SDL_FRect* p = new SDL_FRect();
             DLS::GarbageList.Add(p);
             ret = Value(p);
             ret.marshallId = SDL_FRectID;
+
             if (args.size() > 0 && args[0].isArray()) {
                 DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
                 if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));

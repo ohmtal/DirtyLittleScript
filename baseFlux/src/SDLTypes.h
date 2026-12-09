@@ -7,6 +7,7 @@
 #pragma once
 #include "SDL3/SDL.h"
 #include "core/Value.h"
+#include "core/Trampolin.h"
 
 namespace DLS::Flux {
     using namespace DLS;
@@ -37,4 +38,11 @@ namespace DLS::Flux {
     bool MapArrayColor( Value& value, SDL_Color& color);
     bool MapArrayFPoint( DLS::Value& value, SDL_FPoint& point);
 
-};
+}; //namespace
+
+namespace DLS {
+    DECLARE_SCRIPT_STRUCT(::SDL_FRect);
+    DECLARE_SCRIPT_STRUCT(::SDL_FPoint);
+    DECLARE_SCRIPT_STRUCT(Flux::SDL_FPoint3);
+    DECLARE_SCRIPT_STRUCT(::SDL_Color);
+}

@@ -54,10 +54,11 @@ namespace DLS {
         Value(F32 val) { type = ValueType::Double; d = (F64)val; }
         Value(S32 val) { type = ValueType::Long; l = (S64)val; }
         Value(U32 val) { type = ValueType::Long; l = (S64)val; }
+        Value(U64 val) { type = ValueType::Long; l = (S64)val; }
         Value(U8 val)  { type = ValueType::Long; l = (S64)val; }
         Value(S64 val) { type = ValueType::Long; l = val; }
         Value(bool val) { type = ValueType::Long; l = val ? 1 : 0; }
-        Value(size_t val) { type = ValueType::Long; l = (S64)val; }
+        // same as U64 on 64bit=> Value(size_t val) { type = ValueType::Long; l = (S64)val; }
         Value(std::string val) { type = ValueType::String; strId = StringTable::insert(val); }
         Value(void* val) { type = ValueType::Pointer; p = val; }
         Value(void* val, SubTypeTag tag) { type = ValueType::Pointer; p = val; subType = tag.id;}
@@ -136,6 +137,7 @@ namespace DLS {
         inline U8 getU8()     const { return static_cast<U8>( getLong()); }
         inline U32 getUInt()  const { return static_cast<U32>( getLong()); }
         inline S32 getInt()   const { return static_cast<S32>( getLong()); }
+        inline U64 getU64()   const { return static_cast<U64>( getLong()); }
         inline bool getBool() const { return  getLong() != 0; }
         // ------------------
         inline const std::string& getString() const {
