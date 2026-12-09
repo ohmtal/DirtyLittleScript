@@ -12,8 +12,11 @@
 #include <functional>
 #include <unordered_map>
 #include "Value.h"
+#include "toolbox/ArenaAllocator.h"
 
 namespace DLS::Marshall {
+
+     inline DLS::ArenaAllocator _marshallArena_;
 
     template <typename T>
     struct is_std_atomic : std::false_type {};
@@ -255,6 +258,7 @@ inline U16 RegisterStructTranslator(IStructTranslator* trans) {
     U16 result = (U16)StructTranslatorMap.size();
     trans->mMashallId = result;
     StructTranslatorMap.push_back(trans);
+    _marshallArena_.Add(trans);
     return result;
 }
 inline IStructTranslator* getStructTranslator(const Value& pointerValue) {

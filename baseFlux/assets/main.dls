@@ -48,17 +48,17 @@ InitRects = function
     forRange i COUNT
         w = (5 + math::randomf * RW)
         h = (5 + math::randomf * RH)
-        Rects[i]  = Rect::new { (math::random 0 WIDTH - w) (math::random 0 HEIGTH - h ) w h }
-        Colors[i] = Color::new { (math::random 0 255) (math::random 0 255) (math::random 0 255) 255 }
-        Vec[i]    = Point::new { (math::randomf * 2.0 - 1.0) (math::randomf * 2.0 - 1.0) }
-        Filled[i] = math::random 0 1
+        Rects[i]  = Rect::new(math::random( 0, WIDTH - w), math::random( 0, HEIGTH - h ), w, h)
+        Colors[i] = Color::new(math::random( 0, 255), math::random( 0, 255), math::random(0 ,255), 255)
+        Vec[i]    = Point::new(math::randomf() * 2.0 - 1.0,math::randomf() * 2.0 - 1.0)
+        Filled[i] = math::random(0,1)
     end
 
     bw = ((WIDTH - BEATBARS) / BEATBARS)
     baseY = HEIGTH - 20
     forRange i BEATBARS
-        BeatRects[i] = Rect::new { (i * (bw + 1)) (baseY - 5) bw 5.0 }
-        BeatColors[i] = Color::new { (math::random 0 255) (math::random 0 255) (math::random 0 255) 255 }
+        BeatRects[i] = Rect::new(i * (bw + 1),baseY - 5, bw, 5.0 )
+        BeatColors[i] = Color::new(math::random(0, 255), math::random(0, 255), math::random(0,255), 255)
         BeatFilled[i] = 1
     end
 

@@ -354,7 +354,7 @@ while `foo = function; return 1;; print foo` works fine.
     - identifier should NOT start with ":"
     - only double "::" inside allowed 
     
-- ok back to DreiZehn ;)
+- [X] ported Trampolin from DreiZehn :)
     
 ## maybe :
 

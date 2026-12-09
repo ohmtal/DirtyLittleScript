@@ -79,7 +79,6 @@ namespace DLS::Flux {
 
         static void initFields() {
             auto* tl = CREATE_TRANSLATOR(TestObject);
-            marshallArena.Add(tl);
             tl->registerField("foo", &TestObject::foo);
             tl->registerField("bar", &TestObject::bar);
             sMarshallId = RegisterStructTranslator(tl);
@@ -89,134 +88,125 @@ namespace DLS::Flux {
     };
     // -------------------------------------------------------------------------
     SDL_FRect* Rect_new(float x,float y,float w,float h)
-    // ,(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)")
     {
         ::SDL_FRect* p = new ::SDL_FRect();
         *p={x,y,w,h};
         DLS::GarbageList.Add(p);
         return p;
     };
-    // SDL_FRect* Rect_new(const ValueVector& v)
-    // // ,(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)")
-    // {
-    //     ::SDL_FRect* p = new ::SDL_FRect();
-    //     // *p={x,y,w,h};
-    //     DLS::GarbageList.Add(p);
-    //     return p;
-    // };
+
+    SDL_FPoint* Point_new(float x, float y) {
+        SDL_FPoint* p = new SDL_FPoint();
+        DLS::GarbageList.Add(p);
+        *p = {x,y};
+        return p;
+    }
+
+    SDL_FPoint3* Point3_new(float x, float y, float z) {
+        SDL_FPoint3* p = new SDL_FPoint3();
+        DLS::GarbageList.Add(p);
+        *p = {x,y,z};
+        return p;
+    }
+
+    SDL_Color* Color_new(U8 r, U8 g, U8 b, U8 a) {
+        ::SDL_Color* p = new SDL_Color();
+        DLS::GarbageList.Add(p);
+        *p = {r,g,b,a};
+        return p;
+    }
+
     // -------------------------------------------------------------------------
     void RegisterSDLTypes() {
 
-
-
-        // ---------------------------------------------------------------------
-        // SDL_FRect
-        // ---------------------------------------------------------------------
-        // NOTE unfinished TEST:
-        // {
-        //     auto* ft = CREATE_TRANSLATOR(SDL_FRect);
-        //     ft->registerField("x", &SDL_FRect::x);
-        //     ft->registerField("y", &SDL_FRect::y);
-        //     ft->registerField("w", &SDL_FRect::w);
-        //     ft->registerField("h", &SDL_FRect::h);
-        //     auto obj = CREATE_OBJECT_MARSHALL(ft);
-        //     obj->registerMethod("print", [](VM&,ValueSpan,Value&) -> bool {
-        //         // Tools::printf("") - need to translate the values here... like in the VM but
-        //         return true;
-        //     }," Print the rectangle to console" );
-        //    //FIXME  SDL_FRectID = obj->getId();
-        // }
-
-
         // new CREATE_TRANSLATOR macro for: `new DLS::Marshall::GenericStructTranslator<SDL_FRect>();`
         auto* frectTranslator = CREATE_TRANSLATOR(SDL_FRect);
-        marshallArena.Add(frectTranslator);
         frectTranslator->registerField("x", &SDL_FRect::x);
         frectTranslator->registerField("y", &SDL_FRect::y);
         frectTranslator->registerField("w", &SDL_FRect::w);
         frectTranslator->registerField("h", &SDL_FRect::h);
         SDL_FRectID = RegisterStructTranslator(frectTranslator);
 
-       // break my Array constuctor ! so i named it new2
-        RegisterAutoFunction("Rect::new2",&Rect_new,std::make_tuple(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)");
+        RegisterAutoFunction("Rect::new",&Rect_new,std::make_tuple(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)");
 
-        FunctionMap::RegisterFunction("Rect::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            SDL_FRect* p = new SDL_FRect();
-            DLS::GarbageList.Add(p);
-            ret = Value(p);
-            ret.marshallId = SDL_FRectID;
-
-            if (args.size() > 0 && args[0].isArray()) {
-                DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-                if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-            }
-            return true;
-        }, "Create a Rect (x,y,w,h).");
+        // FunctionMap::RegisterFunction("Rect::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     SDL_FRect* p = new SDL_FRect();
+        //     DLS::GarbageList.Add(p);
+        //     ret = Value(p);
+        //     ret.marshallId = SDL_FRectID;
+        //
+        //     if (args.size() > 0 && args[0].isArray()) {
+        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
+        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
+        //     }
+        //     return true;
+        // }, "Create a Rect (x,y,w,h).");
 
         // ---------------------------------------------------------------------
         // SDL_FPoint with marshalling
         // ---------------------------------------------------------------------
         auto* fpointTranslator = new DLS::Marshall::GenericStructTranslator<SDL_FPoint>();
-        marshallArena.Add(fpointTranslator);
         fpointTranslator->registerField("x", &SDL_FPoint::x);
         fpointTranslator->registerField("y", &SDL_FPoint::y);
         SDL_FPointID = RegisterStructTranslator(fpointTranslator);
 
-        FunctionMap::RegisterFunction("Point::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            SDL_FPoint* p = new SDL_FPoint();
-            DLS::GarbageList.Add(p);
-            ret = Value(p);
-            ret.marshallId = SDL_FPointID;
-            if (args.size() > 0 && args[0].isArray()) {
-                // MapArrayFPoint(args[0], *p);
-                DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-                if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-            }
-            return true;
-        }, "Create a Point (x,y)");
+        RegisterAutoFunction("Point::new",&Point_new,std::make_tuple(0.f,0.f),"Point::new(x,y)");
+        // FunctionMap::RegisterFunction("Point::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     SDL_FPoint* p = new SDL_FPoint();
+        //     DLS::GarbageList.Add(p);
+        //     ret = Value(p);
+        //     ret.marshallId = SDL_FPointID;
+        //     if (args.size() > 0 && args[0].isArray()) {
+        //         // MapArrayFPoint(args[0], *p);
+        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
+        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
+        //     }
+        //     return true;
+        // }, "Create a Point (x,y)");
         // ---------------------------------------------------------------------
         // SDL_FPoint3 with marshalling
         // ---------------------------------------------------------------------
         auto* fpoint3Translator = new DLS::Marshall::GenericStructTranslator<SDL_FPoint3>();
-        marshallArena.Add(fpoint3Translator);
         fpoint3Translator->registerField("x", &SDL_FPoint3::x);
         fpoint3Translator->registerField("y", &SDL_FPoint3::y);
         fpoint3Translator->registerField("z", &SDL_FPoint3::z);
         SDL_FPoint3ID = RegisterStructTranslator(fpoint3Translator);
 
-        FunctionMap::RegisterFunction("Point3::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            SDL_FPoint3* p = new SDL_FPoint3();
-            DLS::GarbageList.Add(p);
-            ret = Value(p);
-            ret.marshallId = SDL_FPoint3ID;
-            if (args.size() > 0 && args[0].isArray()) {
-                DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-                if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-            }
-            return true;
-        }, "Create a Point3 (x,y,z)");
+        RegisterAutoFunction("Point3::new",&Point3_new,std::make_tuple(0.f,0.f,0.f),"Point3::new(x,y,z)");
+        // FunctionMap::RegisterFunction("Point3::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     SDL_FPoint3* p = new SDL_FPoint3();
+        //     DLS::GarbageList.Add(p);
+        //     ret = Value(p);
+        //     ret.marshallId = SDL_FPoint3ID;
+        //     if (args.size() > 0 && args[0].isArray()) {
+        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
+        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
+        //     }
+        //     return true;
+        // }, "Create a Point3 (x,y,z)");
         // ---------------------------------------------------------------------
         // SDL_Color with marshalling
         // ---------------------------------------------------------------------
         auto* colorTranslator = new DLS::Marshall::GenericStructTranslator<SDL_Color>();
-        marshallArena.Add(colorTranslator);
         colorTranslator->registerField("r", &SDL_Color::r);
         colorTranslator->registerField("g", &SDL_Color::g);
         colorTranslator->registerField("b", &SDL_Color::b);
         colorTranslator->registerField("a", &SDL_Color::a);
         SDL_ColorID = RegisterStructTranslator(colorTranslator);
 
-        FunctionMap::RegisterFunction("Color::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            SDL_Color* p = new SDL_Color();
-            DLS::GarbageList.Add(p);
-            ret = Value(p);
-            ret.marshallId = SDL_ColorID;
-            if (args.size() > 0 && args[0].isArray()) {
-                DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-                if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-            }
-            return true;
-        }, "Create a Color (r,g,b,a)");
+        RegisterAutoFunction("Color::new",&Color_new,std::make_tuple(200,200,200,255),"Color::new(r,g,b,a)");
+
+        // FunctionMap::RegisterFunction("Color::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     SDL_Color* p = new SDL_Color();
+        //     DLS::GarbageList.Add(p);
+        //     ret = Value(p);
+        //     ret.marshallId = SDL_ColorID;
+        //     if (args.size() > 0 && args[0].isArray()) {
+        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
+        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
+        //     }
+        //     return true;
+        // }, "Create a Color (r,g,b,a)");
         // ---------------------------------------------------------------------
     }
 

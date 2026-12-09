@@ -25,13 +25,13 @@ OnSetup = function
     flux::Company = "FluxCompany"
     flux::Caption = "The flux is here"
     flux::Version = "0.261109.01"
-    flux::clearColor = { 30 50 50 255 }
+    flux::clearColor = { 30, 50, 50, 255 }
 end
 
 
 OnInit = function
     # setup a scalable screen
-    flux::size WIDTH HEIGTH WIDTH HEIGTH
+    flux::size(WIDTH, HEIGTH, WIDTH, HEIGTH)
 end
 
 # -----------------------------------------------------------------------------
@@ -40,8 +40,8 @@ OnUpdate = function
 end
 
 OnRender = function
-    flux::DrawFPS 10 30 2;
-    flux::Text 10 60 caption 4
+    flux::DrawFPS( 10, 30, 2);
+    flux::Text( 10, 60, caption, 4)
 end
 
 # -----------------------------------------------------------------------------
@@ -54,6 +54,6 @@ end
 
 OnMouse = function
     if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
-        print "button" event::button "down"
+        print( "button", event::button, "down")
     end
 end

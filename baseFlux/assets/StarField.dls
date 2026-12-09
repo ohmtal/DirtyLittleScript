@@ -29,7 +29,7 @@ STAR_COUNT  = 4200
 START_DIV   = 0.03125
 SPEED       = 0.001
 
-STAR_COLOR  = Color::new({ 200, 220, 220, 255})
+STAR_COLOR  = Color::new(200, 220, 220, 255)
 
 
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
@@ -44,7 +44,7 @@ end
 
 InitStars = function
     forRange staridx STAR_COUNT
-        Points[staridx] =  Point3::new({math::random(minW,maxW),math::random(minH,maxH),math::randomf})
+        Points[staridx] =  Point3::new(math::random(minW,maxW),math::random(minH,maxH),math::randomf)
     end
 end
 

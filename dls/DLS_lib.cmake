@@ -40,6 +40,7 @@ set(DLS_SRC
     ${CMAKE_CURRENT_LIST_DIR}/core/Marshall.h
     ${CMAKE_CURRENT_LIST_DIR}/core/Parser.h
     ${CMAKE_CURRENT_LIST_DIR}/core/Parser.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/core/Trampolin.h
     ${CMAKE_CURRENT_LIST_DIR}/core/Token.h
     ${CMAKE_CURRENT_LIST_DIR}/core/Token.cpp
     ${CMAKE_CURRENT_LIST_DIR}/core/Value.h

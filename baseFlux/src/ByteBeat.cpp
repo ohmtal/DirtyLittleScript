@@ -135,9 +135,27 @@ namespace DLS::Beat {
     DEFINE_NS_FUNCTION(beat,setA,void,(U8 v),(),"beat::setA(U8)") {
         byteBeat.custom_a.store(v, std::memory_order_relaxed);
     }
+    DEFINE_NS_FUNCTION(beat,setB,void,(U8 v),(),"beat::setB(U8)") {
+        byteBeat.custom_b.store(v, std::memory_order_relaxed);
+    }
+    DEFINE_NS_FUNCTION(beat,setC,void,(U8 v),(),"beat::setC(U8)") {
+        byteBeat.custom_c.store(v, std::memory_order_relaxed);
+    }
+    DEFINE_NS_FUNCTION(beat,setD,void,(U8 v),(),"beat::setD(U8)") {
+        byteBeat.custom_d.store(v, std::memory_order_relaxed);
+    }
+    DEFINE_NS_FUNCTION(beat,setE,void,(U8 v),(),"beat::setE(U8)") {
+        byteBeat.custom_e.store(v, std::memory_order_relaxed);
+    }
+    DEFINE_NS_FUNCTION(beat,setABCDE,void,(U8 a,U8 b,U8 c,U8 d,U8 e),(),"beat::setABCDE(U8,U8,U8,U8,U8)") {
+        byteBeat.custom_a.store(a, std::memory_order_relaxed);
+        byteBeat.custom_b.store(b, std::memory_order_relaxed);
+        byteBeat.custom_c.store(c, std::memory_order_relaxed);
+        byteBeat.custom_d.store(d, std::memory_order_relaxed);
+        byteBeat.custom_e.store(e, std::memory_order_relaxed);
+    }
 
     void RegisterFunctions() {
-
         FunctionMap::RegisterFunction("beat::open", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             ret = Value(byteBeat.Open());
             return true;
@@ -191,48 +209,48 @@ namespace DLS::Beat {
         //     return true;
         // }, "U8 beat::setA - set custom value for bytebeat variable a");
 
-        FunctionMap::RegisterFunction("beat::setB", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1) return false;
-            byteBeat.custom_b.store(args[0].getU8(), std::memory_order_relaxed);
-            ret = Value(byteBeat.custom_b);
-            return true;
-        }, "U8 beat::setB - set custom value for bytebeat variable b");
-
-        FunctionMap::RegisterFunction("beat::setC", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1) return false;
-            byteBeat.custom_c.store(args[0].getU8(), std::memory_order_relaxed);
-            ret = Value(byteBeat.custom_c);
-            return true;
-        }, "U8 beat::setC - set custom value for bytebeat variable c");
-
-        FunctionMap::RegisterFunction("beat::setD", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1) return false;
-            byteBeat.custom_d.store(args[0].getU8(), std::memory_order_relaxed);
-            ret = Value(byteBeat.custom_d);
-            return true;
-        }, "U8 beat::setC - set custom value for bytebeat variable c");
-
-
-
-        ;
-        FunctionMap::RegisterFunction("beat::setE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1) return false;
-            byteBeat.custom_e.store(args[0].getU8(), std::memory_order_relaxed);
-            ret = Value(byteBeat.custom_e);
-            return true;
-        }, "U8 beat::setC - set custom value for bytebeat variable c");
-
-        FunctionMap::RegisterFunction("beat::setABCDE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 5) return false;
-            byteBeat.custom_a.store(args[0].getU8(), std::memory_order_relaxed);
-            byteBeat.custom_b.store(args[1].getU8(), std::memory_order_relaxed);
-            byteBeat.custom_c.store(args[2].getU8(), std::memory_order_relaxed);
-            byteBeat.custom_d.store(args[3].getU8(), std::memory_order_relaxed);
-            byteBeat.custom_e.store(args[4].getU8(), std::memory_order_relaxed);
-            ret = Value(1);
-            return true;
-        }, "U8 beat::setABCDE - set all custom values");
-
+    //     FunctionMap::RegisterFunction("beat::setB", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+    //         if (args.size() != 1) return false;
+    //         byteBeat.custom_b.store(args[0].getU8(), std::memory_order_relaxed);
+    //         ret = Value(byteBeat.custom_b);
+    //         return true;
+    //     }, "U8 beat::setB - set custom value for bytebeat variable b");
+    //
+    //     FunctionMap::RegisterFunction("beat::setC", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+    //         if (args.size() != 1) return false;
+    //         byteBeat.custom_c.store(args[0].getU8(), std::memory_order_relaxed);
+    //         ret = Value(byteBeat.custom_c);
+    //         return true;
+    //     }, "U8 beat::setC - set custom value for bytebeat variable c");
+    //
+    //     FunctionMap::RegisterFunction("beat::setD", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+    //         if (args.size() != 1) return false;
+    //         byteBeat.custom_d.store(args[0].getU8(), std::memory_order_relaxed);
+    //         ret = Value(byteBeat.custom_d);
+    //         return true;
+    //     }, "U8 beat::setC - set custom value for bytebeat variable c");
+    //
+    //
+    //
+    //     ;
+    //     FunctionMap::RegisterFunction("beat::setE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+    //         if (args.size() != 1) return false;
+    //         byteBeat.custom_e.store(args[0].getU8(), std::memory_order_relaxed);
+    //         ret = Value(byteBeat.custom_e);
+    //         return true;
+    //     }, "U8 beat::setC - set custom value for bytebeat variable c");
+    //
+    //     FunctionMap::RegisterFunction("beat::setABCDE", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+    //         if (args.size() != 5) return false;
+    //         byteBeat.custom_a.store(args[0].getU8(), std::memory_order_relaxed);
+    //         byteBeat.custom_b.store(args[1].getU8(), std::memory_order_relaxed);
+    //         byteBeat.custom_c.store(args[2].getU8(), std::memory_order_relaxed);
+    //         byteBeat.custom_d.store(args[3].getU8(), std::memory_order_relaxed);
+    //         byteBeat.custom_e.store(args[4].getU8(), std::memory_order_relaxed);
+    //         ret = Value(1);
+    //         return true;
+    //     }, "U8 beat::setABCDE - set all custom values");
+    //
     }
 
     void ShutDown() {

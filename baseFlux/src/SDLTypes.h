@@ -31,7 +31,7 @@ namespace DLS::Flux {
     inline bool isColor(const Value& value) { return value.isPointerMarshall(SDL_ColorID); }
 
 
-    inline DLS::ArenaAllocator marshallArena;
+
     void RegisterSDLTypes();
 
     bool MapArrayFRect( Value& value, SDL_FRect& rect);

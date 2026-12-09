@@ -94,7 +94,27 @@ This is very close to [DreiZehn's binding method](https://github.com/ohmtal/Drei
 Except the Object. DLS does not support the DreiZehn ValueObject Classes.
 
 ``` 
-// Example binding:
+// Lazy Example binding against a c function:
+RegisterAutoFunction("std::strlen",&std::strlen,{},"strlen");
+```
+
+``` 
+// bind with code outside a function scope:
+    DEFINE_FUNCTION(foo, bool,(float bar), (1.2),"foo with float bar parameter default = 1.2") {
+        Tools::printf("bar = %f\n", bar);
+    }
+```
+
+``` 
+// bind with code outside a function scope with namespace:
+    DEFINE_NS_FUNCTION(Rect,print, void,(const SDL_FRect& rect), (),"print a rect to console") {
+        Tools::printf("%f,%f,%f,%f", rect.x,rect.y,rect.w,rect.h);
+    }
+```
+
+
+``` 
+// Flexible Example binding:
 RegisterFunction("math::sin", [](VM&, ValueSpan args, Value& ret) -> bool {
     if (args.size() != 1) return false;
     ret = Value(std::sin(args[0].getDouble()));
@@ -117,6 +137,9 @@ RegisterFunction("math::sin", [](VM&, ValueSpan args, Value& ret) -> bool {
     inline bool isColor(const Value& value) { return value.isPointerMarshall(SDL_ColorID); }
     inline DLS::ArenaAllocator marshallArena;
     
+    // ----
+    DECLARE_SCRIPT_STRUCT(::SDL_Color);    
+    
 // inside a RegisterFunction :
 void RegisterSDLColor()
 {
@@ -124,7 +147,6 @@ void RegisterSDLColor()
     // SDL_Color with marshalling
     // ---------------------------------------------------------------------
     auto* colorTranslator = new DLS::Marshall::GenericStructTranslator<SDL_Color>();
-    marshallArena.Add(colorTranslator);
     colorTranslator->registerField("r", &SDL_Color::r);
     colorTranslator->registerField("g", &SDL_Color::g);
     colorTranslator->registerField("b", &SDL_Color::b);

@@ -248,8 +248,8 @@ InitRects = function
     bw = ((WIDTH - BEATBARS) / BEATBARS)
     baseY = HEIGTH - 20
     forRange i BEATBARS
-        BeatRects[i] = Rect::new { (i * (bw + 1)) (baseY - 5) bw 5.0 }
-        BeatColors[i] = Color::new { (math::random 0 255) (math::random 0 255) (math::random 0 255) 255 }
+        BeatRects[i] = Rect::new( i * (bw + 1), baseY - 5, bw, 5.0)
+        BeatColors[i] = Color::new( math::random(0, 255), math::random(0, 255), math::random(0,255), 255)
         BeatFilled[i] = 1
     end
 
