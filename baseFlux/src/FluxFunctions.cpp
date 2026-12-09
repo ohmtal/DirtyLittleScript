@@ -28,6 +28,13 @@ namespace DLS::Flux {
         }
     }
 
+    // "flux::maxfps" ;)
+    DEFINE_ENGINE_NS_FUNCTION(flux,maxfps, double,(S32 fps), (-1),"set / get the max fps. only set if fps >= 30 or 0") {
+        double& l = app.getSettings().FpsLimit;
+        if (fps >= 30 || fps == 0) l = (double) fps;
+        return l;
+    }
+
 
 
     // -------------------------------------------------------------------------
@@ -79,14 +86,14 @@ namespace DLS::Flux {
             return true;
         }, "set the screen size and logical size");
         // // ---------------------------------
-        FunctionMap::RegisterFunction("flux::maxfps", [](VM&, ValueSpan args, Value& ret) -> bool {
-            double& l = app.getSettings().FpsLimit;
-            if (args.size() == 1) {
-                l = args[0].getDouble();
-            }
-            ret = Value(l);
-            return true;
-        }, "set / get the max fps");
+        // FunctionMap::RegisterFunction("flux::maxfps", [](VM&, ValueSpan args, Value& ret) -> bool {
+        //     double& l = app.getSettings().FpsLimit;
+        //     if (args.size() == 1) {
+        //         l = args[0].getDouble();
+        //     }
+        //     ret = Value(l);
+        //     return true;
+        // }, "set / get the max fps");
         // // ---------------------------------
         FunctionMap::RegisterFunction("flux::Close", [](VM&, ValueSpan args, Value& ret) -> bool {
             app.TerminateApplication(); return true;

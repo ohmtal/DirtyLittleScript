@@ -27,7 +27,7 @@
 
       //TEST macro
       // how cool :)
-      DEFINE_ENGINE_FUNCTION(TestMacro, bool, (float r, float g, float b, float a), (4.f), "macro test !") {
+      DefineEngineFunction(TestMacro, bool, (float r, float g, float b, float a), (4.f), "macro test !") {
           Tools::printf("values: %f,%f,%f,%f\n", r,g,b,a);
           return true;
       }
@@ -35,7 +35,7 @@
       // TEST struct
 
       struct Vec2 { float x, y; };
-      DECLARE_SCRIPT_STRUCT(Vec2);
+      DECLARE_SCRIPT_STRUCT(Vec2); // <<< trampolin !
 
       void Vec2_scale(Vec2* v, float factor) {
           if (!v) return;
@@ -62,8 +62,10 @@
       }
 
 
+      // ------------------------
+      //  Register
+      // ------------------------
       void RegisterTrampel() {
-          // //TEST implent >>>>>>
           static auto* tl = new DLS::Marshall::GenericStructTranslator<Vec2>();
           tl->registerField("x", &Vec2::x);
           tl->registerField("y", &Vec2::y);
@@ -75,9 +77,6 @@
           //....
 
           RegisterAutoFunction("auto::test",&TheTest,std::make_tuple(8.15f),"The Test !!");
-          // <<<<<< TEST
-
-
       }
   }
 
