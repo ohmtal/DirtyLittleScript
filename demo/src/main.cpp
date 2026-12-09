@@ -11,6 +11,9 @@
 #include "DirtyLittleScript.h"
 
 
+// Testing Trampolin / Meta Templates
+#include "tests/trampeltier.h"
+
 
 using namespace DLS;
 
@@ -72,7 +75,7 @@ int main(int argc, char* argv[]) {
 
 // goto jump_to_end;
 
-// goto jump_to_test;
+goto jump_to_test;
 
     std::cout << "Value size check:" << sizeof(Value) << "\n";
     std::cout << "ValueType size check:" << sizeof(ValueType) << "\n";
@@ -227,6 +230,7 @@ mySrc = R"(
     print "get variable type" getType arr
 )"; Run(mySrc);
 
+Tools::printf("PARSE ERROR expected:\n");
 mySrc = R"(
     foo = 47.11;
     arr[999] = 1; print "array::count arr=" array::count arr
@@ -373,9 +377,41 @@ mySrc = R"(
 )";
 Run(mySrc);
 
-jump_to_test:
+mySrc = R"(
+    print("Testing","Paren with function call<<")
+    print("Testing read only parameter for script function")
+    myFunc = fn
+        print "p1:" $0 "p2:" $1
+    end
+    myFunc(10,20)
+)";
+Run(mySrc);
+
+
 mySrc = R"(
     print "constant test:" true math::pi false
+)";
+Run(mySrc);
+
+
+jump_to_test:
+RegisterTrampel();
+mySrc = R"(
+    print("------------------- Testing Trampolin -------------------------")
+    print('1. RegisterAutoFunction("auto::test",&TheTest,std::make_tuple(8.15f),"The Test !!");')
+    print(auto::test(5,6));
+    print('2. DEFINE_ENGINE_FUNCTION(TestMacro, bool, (float r, float g, float b, float a), (4.f), "macro test !")')
+    print(TestMacro(1,2,3))
+    print('3. Vec2_new(float x,float y)) << RegisterAutoFunction("Vec2::new", &Vec2_new, std::make_tuple(0.f,0.f));')
+    vec2 = Vec2::new(47.11,8.15);print(vec2.x,vec2.y);
+    print('4. RegisterAutoFunction("Vec2::scale", &Vec2_scale);')
+    Vec2::scale(vec2,2); print(vec2.x,vec2.y);
+    print('5. RegisterAutoFunction("Vec2::dot", &Vec2_dotProduct);')
+    vec2_2 = Vec2::new(1,2);
+    print(Vec2::dot(vec2,vec2_2))
+    print('6. RegisterAutoFunction("Vec2::add", &Vec2_addVec);')
+    vec2_3 = (Vec2::add(vec2,vec2_2))
+    print(vec2_3.x,vec2_3.y);
 )";
 Run(mySrc);
 

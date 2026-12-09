@@ -9,10 +9,11 @@
 #endif
 
 #include "Marshall.h"
+#include "Trampolin.h"
+#include "Token.h"
 
 #ifndef IMPLEMENT_DLS
 #include "VM.h"
-#include "Token.h"
 #endif
 
 namespace DLS {

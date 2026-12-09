@@ -98,6 +98,8 @@ namespace DLS::Marshall {
             dest = Value(std::string(*m_ptr));
         } else if constexpr (std::is_same_v<MemberType, std::string>) {
             dest = Value(*m_ptr);
+        } else if constexpr (std::is_same_v<MemberType, const char *>) {
+            dest = (*m_ptr) ? Value(std::string(*m_ptr)) : Value(std::string(""));
         }
     };
 

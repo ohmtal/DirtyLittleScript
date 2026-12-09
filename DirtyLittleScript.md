@@ -354,7 +354,12 @@ while `foo = function; return 1;; print foo` works fine.
     - identifier should NOT start with ":"
     - only double "::" inside allowed 
     
+- ok back to DreiZehn ;)
+    
 ## maybe :
+
+- [ ] std::ranges::copy for local stack ? - but i does not count the variables.
+    - when i continue a can make local vars .. lol 
 
 - [ ] save tape
     - SymbolTable
@@ -366,10 +371,10 @@ while `foo = function; return 1;; print foo` works fine.
     - VM::tape
 
     
-### maybe mayme 
+### maybe maybe 
 
-- I think about rewriting to register based VM. Docu in core/RegMan.h
-- I think about upgrading - or i do the syntax change in DreiZehn ?
+- NO: I think about rewriting to register based VM. Docu in core/RegMan.h
+- NO: I think about upgrading - or i do the syntax change in DreiZehn ?
     - if i really rewrite parser and add a Ast i should think about Register bases OPCODE
     - to be more powerfull and flexible i need a AST again 
         - a big problem is, no assign return a value because it's difficult
@@ -382,7 +387,7 @@ while `foo = function; return 1;; print foo` works fine.
     - script functions with parameters local variables 
         - need to rename the current lamda style 
         
-- Save a Tape - i need everything which is created on parser 
+- YES: see also above: Save a Tape - i need everything which is created on parser 
     - how to make sure all functions are avaliable ?! When it's parsed everything 
         is checked but in Bytecode - i also need this infos or risk a crash ?!
         i could save a list when   if (FunctionMap::IsCFunction(symId))  is done. 

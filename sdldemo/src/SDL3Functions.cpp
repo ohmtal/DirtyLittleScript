@@ -27,6 +27,7 @@ namespace DLS {
         NONE
     };
 
+
     // =================================================================================
     void RegisterSDL3Functions() {
         static bool registered = false; if (registered) return; registered = true;
@@ -121,7 +122,7 @@ namespace DLS {
                 return false;
             }
 
-            ret = Value((void*)win, SDLObjectType::Window);
+            ret = Value((void*)win,  SubTypeTag({SDLObjectType::Window}));
             return true;
         });
         // ---------------------------------------------------------------------
@@ -159,7 +160,7 @@ namespace DLS {
                 Tools::errorf("SDL_CreateRenderer: Failed: %s\n", SDL_GetError());
                 return false;
             }
-            ret = Value((void*)rend,  SDLObjectType::Renderer);
+            ret = Value((void*)rend,  SubTypeTag({SDLObjectType::Renderer}));
             // ret.subType = SDLObjectType::
             return true;
         });
@@ -341,7 +342,7 @@ namespace DLS {
         // used by SDL_PollEvent
         RegisterFunction("SDL_CreateEvent", [](VM&,ValueSpan args, Value& ret) -> bool {
             SDL_Event_Object* obj = new SDL_Event_Object();
-            ret = Value((void*)obj, SDLObjectType::Event);
+            ret = Value((void*)obj, SubTypeTag({SDLObjectType::Event}));
 
             return true;
         });

@@ -7,8 +7,13 @@
 #include "core/FunctionMap.h"
 
 #include "SDLTypes.h"
+#include "core/Trampolin.h"
+#include <core/Globals.h>
 
 extern BaseFlux::Main app;
+
+
+
 namespace DLS::Flux {
 
     // NOTE: Test external access to global variables:
@@ -24,6 +29,8 @@ namespace DLS::Flux {
     }
 
 
+
+    // -------------------------------------------------------------------------
     void RegisterFluxFunctions() {
 
         FunctionMap::RegisterFunction("flux::var", [](VM& vm, ValueSpan args, Value& ret) -> bool {

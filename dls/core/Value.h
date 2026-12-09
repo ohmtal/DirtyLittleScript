@@ -16,6 +16,8 @@
 
 namespace DLS {
 
+
+
     // ------------------------------------------
     // Value
     // ------------------------------------------
@@ -30,6 +32,9 @@ namespace DLS {
         Object    // using p with marshallId
     };
     //
+    struct MarshallTag { U16 id; };
+    struct SubTypeTag { U8 id; };
+
     struct alignas(16) Value {
         union {
             F64 d;
@@ -40,7 +45,7 @@ namespace DLS {
         } ;
         U32 flags = 0;      // 4 byte flags can be used to type something like pointers
         ValueType type = ValueType::None; // 1 byte
-        U8 subType = 0;
+        U8 subType     = 0; //U8;
         U16 marshallId = 0; // for structs field access
 
         // ------------------
@@ -55,7 +60,8 @@ namespace DLS {
         Value(size_t val) { type = ValueType::Long; l = (S64)val; }
         Value(std::string val) { type = ValueType::String; strId = StringTable::insert(val); }
         Value(void* val) { type = ValueType::Pointer; p = val; }
-        Value(void* val, U8 val_subtype) { type = ValueType::Pointer; p = val; subType = val_subtype;}
+        Value(void* val, SubTypeTag tag) { type = ValueType::Pointer; p = val; subType = tag.id;}
+        Value(void* val, MarshallTag tag) { type = ValueType::Pointer; p = val; marshallId = tag.id;}
         // ------------------
         bool operator==(const Value& other) const {
             if (type != other.type ||
@@ -91,6 +97,7 @@ namespace DLS {
             return false;
         }
         // ------------------
+        inline bool isNumber() const{ return (type == ValueType::Double || type == ValueType::Long); }
         inline bool isDouble() const{ return type == ValueType::Double; }
         inline bool isFloat() const{ return type == ValueType::Double; }
         inline bool isLong() const{ return type == ValueType::Long; }
