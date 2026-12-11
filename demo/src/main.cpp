@@ -20,8 +20,6 @@ using namespace DLS;
 // includes...
 #include "toolbox/ArenaAllocator.h"
 #include "core/Marshall.h"
-// add a cleanup ..
-ArenaAllocator Cleanup;
 // add a struct
 struct TestPoint {
     double x;
@@ -33,7 +31,6 @@ void RegisterTest() {
     using namespace FunctionMap;
     // setup Marshall
     auto* testPointTranslator = new Marshall::GenericStructTranslator<TestPoint>();
-    Cleanup.Add(testPointTranslator);
     testPointTranslator->registerField("x", &TestPoint::x);
     testPointTranslator->registerField("y", &TestPoint::y);
     TestPointTranslatorID = RegisterStructTranslator(testPointTranslator);

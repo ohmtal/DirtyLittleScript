@@ -16,7 +16,7 @@
 
 namespace DLS::Marshall {
 
-     inline DLS::ArenaAllocator _marshallArena_;
+    inline DLS::ArenaAllocator _marshallArena_;
 
     template <typename T>
     struct is_std_atomic : std::false_type {};

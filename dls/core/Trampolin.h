@@ -193,7 +193,7 @@ bool invokeTrampoline(
 ) {
     constexpr size_t totalArgs = sizeof...(Args);
     constexpr size_t numDefaults = sizeof...(Defaults);
-    static_assert(numDefaults <= totalArgs, "Zu viele Default-Argumente angegeben!");
+    static_assert(numDefaults <= totalArgs, "Too many default arguments !");
     constexpr size_t minArgs = totalArgs - numDefaults;
 
     if (args.size() < minArgs || args.size() > totalArgs) {
