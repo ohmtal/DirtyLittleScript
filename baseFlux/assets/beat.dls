@@ -26,7 +26,7 @@ COUNT  = 300
 BEATBARS  = 7
 
 
-COLOR::CYAN = {0 255 255}
+COLOR::CYAN = {0, 255, 255}
 
 RW = 50
 RH = 40
@@ -90,27 +90,27 @@ Beats[3][5] = {6, 7, 17, 31, 1};
 # -----------------------------------------------------------------------------
 // generic
 RunBeat = function // $0 script, $1 a, $2 b, $3 c, $4 d, $5 e
-    beat::close
-    if (beat::open == 0)
-        error "Failed to open Beat!"
+    beat::close()
+    if (beat::open() == 0)
+        error("Failed to open Beat!")
         return false
     end
 
     beat::volume 0.5
 
     CurrentScript = $0
-    if ((beat::play CurrentScript) == 0)
-        error "Failed to play:" CurrentScript
+    if (beat::play(CurrentScript) == 0)
+        error("Failed to play:", CurrentScript)
         return false
     end
-    print "compiled and ready:" CurrentScript
+    print("compiled and ready:", CurrentScript)
     ValueA = $1
     ValueB = $2
     ValueC = $3
     ValueD = $4
     ValueE = $5
     beat::setABCDE(ValueA,ValueB,ValueC,ValueD,ValueE)
-    print "Values: ", ValueA,ValueB,ValueC,ValueD,ValueE
+    print("Values: ", ValueA,ValueB,ValueC,ValueD,ValueE)
     return true
 end
 
@@ -125,7 +125,7 @@ LoadBeat = function         //  $0 = id, $1 preset
     if ($1 == "" || $1 < 0)
         Preset = 0
     else
-        print "setting preset to" $1
+        print("setting preset to",$1)
         Preset = $1 % Beats[Beat][2]
     end
 
@@ -260,9 +260,13 @@ OnInit = function
     print("- manually run a script: RunBeat(\"t & 255\")")
     print("- load a preset LoadBeat(id,preset)")
 
-    flux::size WIDTH HEIGTH WIDTH HEIGTH
-    InitRects
-    LoadBeat 0 0
+    flux::size(WIDTH, HEIGTH, WIDTH, HEIGTH)
+    InitRects()
+    LoadBeat(0, 0)
+end
+
+OnLeave = function
+    beat::close()
 end
 
 OnUpdate = function
@@ -273,38 +277,38 @@ end
 
 
 
-BEAT_COLOR = { 20 20 200 255}
-BEAT_COLOR_2 = { 200 20 20 255}
+BEAT_COLOR = { 20, 20, 200, 255}
+BEAT_COLOR_2 = { 200, 20, 20, 255}
 
 OnRender = function
 
-    flux::BatchRect BeatRects BeatColors BeatFilled
+    flux::BatchRect(BeatRects, BeatColors, BeatFilled)
 
     _new_ = bitEditor(20,70,ValueA,"a=");
     if (_new_ > -1)
         ValueA = _new_
-        beat::setA ValueA
+        beat::setA(ValueA)
     end
 
     _new_ = bitEditor(20,100,ValueB,"b=");
     if (_new_ > -1)
         ValueB = _new_
-        beat::setB ValueB
+        beat::setB(ValueB)
     end
     _new_ = bitEditor(20,130,ValueC,"c=");
     if (_new_ > -1)
         ValueC = _new_
-        beat::setC ValueC
+        beat::setC(ValueC)
     end
     _new_ = bitEditor(20,160,ValueD,"d=");
     if (_new_ > -1)
         ValueD = _new_
-        beat::setD ValueD
+        beat::setD(ValueD)
     end
     _new_ = bitEditor(20,190,ValueE,"e=");
     if (_new_ > -1)
         ValueE = _new_
-        beat::setE ValueE
+        beat::setE(ValueE)
     end
 
     _new_ = floatEditor(450,120,beat::volume(),"vol:");
@@ -314,9 +318,9 @@ OnRender = function
 
 
 
-    flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
-    flux::Text 10 30 (str::format "bytebeat: %s" CurrentScript) 1.4
-    flux::Text (WIDTH - 250) (HEIGTH - 15) (str::format "t: %12u v: %03u" beat::t beat::value) 1.4
+    flux::DrawLine({10 55}, {WIDTH - 10 55}, COLOR::CYAN)
+    flux::Text( 10, 30, str::format("bytebeat: %s", CurrentScript), 1.4)
+    flux::Text(WIDTH - 250, HEIGTH - 15, str::format("t: %12u v: %03u", beat::t, beat::value), 1.4)
 
     if Button(500,70,140,25,"Panic")
         beat::volume(0.0)
@@ -340,6 +344,6 @@ OnMouse = function
         mouseDown = false
 
     elif event::type == SDL_EVENT_MOUSE_WHEEL
-        print "wheel" event::wheelx event::wheely
+        print("wheel",event::wheelx,event::wheely)
     end
 end

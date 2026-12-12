@@ -10,6 +10,7 @@ caption = "DLS Baseflux"
 
 SDL_EVENT_KEY_DOWN = 0x300
 SDL_EVENT_MOUSE_BUTTON_DOWN = 1025
+SDL_EVENT_MOUSE_BUTTON_UP = 1026
 SDL_EVENT_MOUSE_WHEEL = 1027
 SDLK_ESCAPE     = 0x0000001b
 SDLK_PAGEDOWN   = 0x4000004e
@@ -38,7 +39,7 @@ OnSetup = function
     flux::Caption = "The flux is here"
     flux::Version = "0.261109.01"
 #     print " -------- SETUP 1 count" debug::arraycount
-    flux::clearColor = { 5 5 15 255 }
+    flux::clearColor = { 5, 5, 15, 255 }
 #     print " -------- SETUP 2 count" debug::arraycount
 end
 
@@ -46,8 +47,8 @@ end
 InitRects = function
     print " -------- InitRects 1 count" debug::arraycount
     forRange i COUNT
-        w = (5 + math::randomf * RW)
-        h = (5 + math::randomf * RH)
+        w = (5 + math::randomf() * RW)
+        h = (5 + math::randomf() * RH)
         Rects[i]  = Rect::new(math::random( 0, WIDTH - w), math::random( 0, HEIGTH - h ), w, h)
         Colors[i] = Color::new(math::random( 0, 255), math::random( 0, 255), math::random(0 ,255), 255)
         Vec[i]    = Point::new(math::randomf() * 2.0 - 1.0,math::randomf() * 2.0 - 1.0)
@@ -57,7 +58,7 @@ InitRects = function
     bw = ((WIDTH - BEATBARS) / BEATBARS)
     baseY = HEIGTH - 20
     forRange i BEATBARS
-        BeatRects[i] = Rect::new(i * (bw + 1),baseY - 5, bw, 5.0 )
+        BeatRects[i]  = Rect::new(i * (bw + 1),baseY - 5, bw, 5.0 )
         BeatColors[i] = Color::new(math::random(0, 255), math::random(0, 255), math::random(0,255), 255)
         BeatFilled[i] = 1
     end
@@ -67,36 +68,35 @@ end
 
 # -----------------------------------------------------------------------------
 OnLeave = function
-    beat::close
+    beat::close()
 end
 # -----------------------------------------------------------------------------
 run = function
-    beat::close
-    if (beat::open == 0)
+    beat::close()
+    if (beat::open() == 0)
         error "Failed to open Beat!"
         return
     end
 //     if ((beat::play "d=t*465/(43+6*(t>>15&3^1));return ((d/4&t>>6)+d/2&127)+(d/6&127)") == 0)
-if ((beat::play "seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63) ") == 0)
+    if (beat::play("seq1 = {1,1.5,1.25,1.30};seq2 = {1,1.25,1.5,1.75}; a= t*(t>>10&3)/seq1[t>>14&3]; return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63) ") == 0)
         error "Failed to play Beat!"
     end
 end
 
 test = function
-t = beat::t
-
-seq1 = {1,1.5,1.25,1.30};
-seq2 = {1,1.25,1.5,1.75};
-a= t*(t>>10&3)/seq1[t>>14&3];
-return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63)
+    t = beat::t
+    seq1 = {1,1.5,1.25,1.30};
+    seq2 = {1,1.25,1.5,1.75};
+    a= t*(t>>10&3)/seq1[t>>14&3];
+    return ( 4e4 / (t & 4095) & 127 ) + ( t / seq2[ t>> 15 & 3] & 64 ) + ( a % 64) + ( a % 63)
 end
 # -----------------------------------------------------------------------------
 OnInit = function
-    print "-------- DLS Flux Main --------"
+    print("-------- DLS Flux Main --------")
 
-    flux::size WIDTH HEIGTH WIDTH HEIGTH
-    InitRects
-    run
+    flux::size(WIDTH, HEIGTH, WIDTH, HEIGTH)
+    InitRects()
+    run()
 end
 
 OnUpdate = function
@@ -114,7 +114,7 @@ OnUpdate = function
         end
     end
 
-    beat::syncVars
+    beat::syncVars()
     t++
     r  = BeatRects[t % BEATBARS]; r.h = beat::value; r.y = baseY - r.h
 
@@ -123,13 +123,13 @@ end
 
 
 
-BEAT_COLOR = { 20 20 200 255}
-BEAT_COLOR_2 = { 200 20 20 255}
+BEAT_COLOR = { 20, 20, 200, 255 }
+BEAT_COLOR_2 = { 200, 20, 20, 255 }
 
 OnRender = function
-    flux::BatchRect Rects Colors Filled
+    flux::BatchRect(Rects, Colors, Filled)
 
-    flux::BatchRect BeatRects BeatColors BeatFilled
+    flux::BatchRect(BeatRects, BeatColors, BeatFilled)
 //     forRange i BEATBARS
 //         if (i == t % BEATBARS)
 //             flux::DrawRect BeatRects[i] BEAT_COLOR_2 1
@@ -138,29 +138,26 @@ OnRender = function
 //         end
 //     end
 
-    flux::DrawFPS 10 30 2;
-    flux::Text 120 30 (str::format "mouse: %d %d" event::mx event::my) 2
+    flux::DrawFPS( 10, 30, 2 )
+    flux::Text(120, 30, str::format("mouse: %d %d", event::mx, event::my), 2)
     # bad practice better define the arrays somewhere else !
-    flux::DrawLine {10 55} {WIDTH - 10 55} COLOR::CYAN
-    flux::Text 10 60 caption 4
-    flux::Text 10 100 (str::format "bytebeat test: %u %.4f" beat::t beat::value) 1.4
+    flux::DrawLine({10 55}, {WIDTH - 10 55}, COLOR::CYAN)
+    flux::Text(10, 60, caption, 4)
+    flux::Text(10, 100, str::format("bytebeat test: %u %.4f", beat::t, beat::value), 1.4)
 end
 
 # -----------------------------------------------------------------------------
 
 OnKey = function
     if event::type == SDL_EVENT_KEY_DOWN
-       if event::key == SDLK_ESCAPE ; flux::Close;;
+       if event::key == SDLK_ESCAPE ; flux::Close();;
     end
 end
 
 OnMouse = function
     if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
-        print "button" event::button "down"
+        print("button", event::button, "down")
     elif event::type == SDL_EVENT_MOUSE_WHEEL
-        print "wheel" event::wheelx event::wheely
+        print("wheel", event::wheelx, event::wheely)
     end
 end
-
-
-
