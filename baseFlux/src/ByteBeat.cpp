@@ -81,7 +81,7 @@ void ByteBeat::Close() {
     if (!byteBeatStream) return;
 
     // reset customs
-    custom_a = custom_b = custom_c = 0;
+    custom_a = custom_b = custom_c = custom_d = custom_e = 0;
 
     SDL_DestroyAudioStream(byteBeatStream);
     byteBeatStream = nullptr;
