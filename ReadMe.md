@@ -3,8 +3,7 @@
 **Dirty Little Script** is a little **header only** script language.
 
 The Syntax is close to [DreiZehnScript](https://github.com/ohmtal/DreiZehnScript)
-but not 100% compatible. It's not a copy of DreiZehnScript i coded Value, VM,
-Parser and more different.
+(< 1.0). It's not a copy of DreiZehnScript i coded Value, VM, Parser and more different.
 
 ## Keynotes 
 
@@ -57,7 +56,9 @@ Parser and more different.
 | Condition |  |
 | `if true == false; print "Thats wrong!"; else print "OK"; end`  | if elif else |
 | Function |  |
-| `myFunc = function; print "Hello"; end; myFunc`  | lambda style function (*1)  |
+| `myFunc = function; print "Hello"; end; myFunc`  | lambda style sub function (*1)  |
+| `myFunc = function; print $0; end;`  | since version 0.71 i added read only parameters. $0..$n  |
+| `myFunc("Hello")`  | The call then need paren with no space after the function variable name.  |
 | Array |  |
 | `arr[0]=10; arr[20]=100` | Numeric indexed Array auto initialized (*2)|
 | `arr = { 10 20 30}` | construct a array with three elements |
@@ -76,7 +77,7 @@ Parser and more different.
 | [FizzBuzz](https://github.com/ohmtal/DirtyLittleScript/blob/main/demo/scripts/fizzbuzz.dls)| |
 | [99 Bottles](https://github.com/ohmtal/DirtyLittleScript/blob/main/demo/scripts/99Bottles.dls)| |
 | [Starfield](https://github.com/ohmtal/DirtyLittleScript/blob/main/sdldemo/scripts/StarField.dls)| |
-
+| [Fibonacci](https://github.com/ohmtal/DirtyLittleScript/blob/main/demo/scripts/test_fibonacci.13)| |
 
 <small>(*1) only in DLS and not in DreiZehnScript available</small>
 
@@ -203,6 +204,9 @@ cmake --build build
 |  |  |
 
 ## Using as Expression compiler
+
+[Basic Expression Demo](https://github.com/ohmtal/DirtyLittleScript/tree/main/expressionDemo)
+[Threaded ByteBeat Demo](https://github.com/ohmtal/DirtyLittleScript/blob/main/baseFlux/src/ByteBeat.cpp)
 
 ```
 //-----------------------------------------------------------------------------
