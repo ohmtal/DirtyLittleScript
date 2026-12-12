@@ -155,49 +155,80 @@ namespace DLS::Beat {
         byteBeat.custom_e.store(e, std::memory_order_relaxed);
     }
 
+    DEFINE_NS_FUNCTION(beat,open,bool,(),(),"bool beat::open()") {
+        return byteBeat.Open();
+    }
+    DEFINE_NS_FUNCTION(beat,close,void,(),(),"void beat::close()") {
+        byteBeat.Close();
+    }
+    DEFINE_NS_FUNCTION(beat,pause,bool,(),(),"bool beat::pause()") {
+        return byteBeat.Pause();
+    }
+    DEFINE_NS_FUNCTION(beat,play,bool,(const std::string& script),(),"bool beat::play(\"script\") Play a Bytebeat Script.") {
+        if (script.empty()) return false;
+        return byteBeat.Play(script);
+    }
+
+    DEFINE_NS_FUNCTION(beat,volume,float,(float newVolume),(-1.f),"float beat::volume([float])") {
+        if (newVolume < 0.f) return byteBeat.getVolume();
+        byteBeat.setVolume(std::min(newVolume, 2.f)); // over gain a bit
+        return byteBeat.getVolume();
+    }
+
+    DEFINE_NS_FUNCTION(beat,syncVars,U8,(),(),"U8 beat::syncVars(). Sync current beat::t and beat::value - and also return beat::value") {
+        U8 beat = byteBeat.getValue();
+        Value beatValue = DLS::Value(beat);
+
+        DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_value, beatValue);
+        DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_t, Value(byteBeat.getT()));
+        return beat;
+    };
+
     void RegisterFunctions() {
-        FunctionMap::RegisterFunction("beat::open", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            ret = Value(byteBeat.Open());
-            return true;
-        }, "bool beat::open : open ByteBeat Audio");
+        // NOTE: portet all to namespace function macros
 
-        FunctionMap::RegisterFunction("beat::close", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            byteBeat.Close();
-            return true;
-        }, "void beat::close");
+        // FunctionMap::RegisterFunction("beat::open", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     ret = Value(byteBeat.Open());
+        //     return true;
+        // }, "bool beat::open : open ByteBeat Audio");
 
-        FunctionMap::RegisterFunction("beat::pause", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            ret = Value(byteBeat.Pause());
-            return true;
-        }, "bool beat::pause");
+        // FunctionMap::RegisterFunction("beat::close", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     byteBeat.Close();
+        //     return true;
+        // }, "void beat::close");
 
-        FunctionMap::RegisterFunction("beat::volume", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() > 0) {
-                if (!byteBeat.setVolume(args[0].getFloat())) return false;
-                ret = Value(byteBeat.getVolume());
-            }
-            ret = Value(byteBeat.getVolume());
-            return true;
-        }, "bool beat::volume [float 0..1f] - if no parameter supplied it return the current volume");
+        // FunctionMap::RegisterFunction("beat::pause", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     ret = Value(byteBeat.Pause());
+        //     return true;
+        // }, "bool beat::pause");
 
-        FunctionMap::RegisterFunction("beat::play", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isString()) {
-                Tools::errorf("Usage bool beat::play script\n");
-                return false;
-            }
-            ret = Value(byteBeat.Play(args[0].getString()));
-            return true;
-        }, "bool beat::play script");
+        // FunctionMap::RegisterFunction("beat::volume", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     if (args.size() > 0) {
+        //         if (!byteBeat.setVolume(args[0].getFloat())) return false;
+        //         ret = Value(byteBeat.getVolume());
+        //     }
+        //     ret = Value(byteBeat.getVolume());
+        //     return true;
+        // }, "bool beat::volume [float 0..1f] - if no parameter supplied it return the current volume");
 
-        FunctionMap::RegisterFunction("beat::syncVars", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-            Value beatValue = DLS::Value(byteBeat.getValue());
+        // FunctionMap::RegisterFunction("beat::play", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     if (args.size() != 1 || !args[0].isString()) {
+        //         Tools::errorf("Usage bool beat::play script\n");
+        //         return false;
+        //     }
+        //     ret = Value(byteBeat.Play(args[0].getString()));
+        //     return true;
+        // }, "bool beat::play script");
 
-            DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_value, beatValue);
-            DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_t, Value(byteBeat.getT()));
-
-            ret = beatValue;
-            return true;
-        }, "U8 beat::syncVars - sync beat::t and beat::value - and also return beat::value");
+        // FunctionMap::RegisterFunction("beat::syncVars", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+        //     Value beatValue = DLS::Value(byteBeat.getValue());
+        //
+        //     DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_value, beatValue);
+        //     DLS::Flux::fluxVM.Variables.saveGlobal(DLS::Beat::var_beat_t, Value(byteBeat.getT()));
+        //
+        //     ret = beatValue;
+        //     return true;
+        // }, "U8 beat::syncVars - sync beat::t and beat::value - and also return beat::value");
 
         // Custom parameters
 

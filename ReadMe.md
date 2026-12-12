@@ -205,8 +205,13 @@ cmake --build build
 
 ## Using as Expression compiler
 
-[Basic Expression Demo](https://github.com/ohmtal/DirtyLittleScript/tree/main/expressionDemo)
-[Threaded ByteBeat Demo](https://github.com/ohmtal/DirtyLittleScript/blob/main/baseFlux/src/ByteBeat.cpp)
+| Demo | Comment |
+| --- | --- | 
+| [Basic Expression Demo](https://github.com/ohmtal/DirtyLittleScript/tree/main/expressionDemo) | Minimal implementation|
+| [Threaded ByteBeat Demo](https://github.com/ohmtal/DirtyLittleScript/blob/main/baseFlux/) | Embeded into BaseFlux Demo|
+| [ByteBeat Header](https://github.com/ohmtal/DirtyLittleScript/blob/main/baseFlux/src/ByteBeat.h) | |
+| [ByteBeat Source](https://github.com/ohmtal/DirtyLittleScript/blob/main/baseFlux/src/ByteBeat.cpp) | |
+| [ByteBeat Script](https://github.com/ohmtal/DirtyLittleScript/blob/main/baseFlux/assets/beat.dls) | |
 
 ```
 //-----------------------------------------------------------------------------
