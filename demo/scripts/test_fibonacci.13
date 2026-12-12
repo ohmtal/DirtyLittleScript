@@ -1,0 +1,15 @@
+counter = 0
+fib = 0 # init - when using inside it's not defined so far.
+fib = function
+    if $0 <= 1; return $0;;
+    counter++
+    return fib($0 - 1) + fib($0 - 2)
+end
+
+num = 33
+print "running fib with number:" num
+print "Fib recursiv" num "=" fib(num)
+print "loops:" counter
+
+
+
