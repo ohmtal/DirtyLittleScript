@@ -120,7 +120,7 @@ namespace DLS {
     // =========================================================================
     // Virtual Machine
     // =========================================================================
-    void VM::rewindTape(U32 slot) {
+    void VM::rewindTape(const U32 slot) {
         if (tape.size() > slot) {
             tape.resize(slot);
             lastEmittedCode = OP_NO_OP;
@@ -138,7 +138,7 @@ namespace DLS {
 
     void VM::emitTapeChunk(const U32 tapeChunk){ tape.push_back( tapeChunk); }
 
-    U32 VM::emitValue(Value val) {
+    U32 VM::emitValue(const Value val) {
         #ifdef DLS_DEBUG
         assert(sizeof(Value) <= 4 * sizeof(U32) && "Value size missmatch! Only 16 byte Values allowed.");
         #endif
@@ -257,7 +257,7 @@ namespace DLS {
         }
 
         handle_op_pop_stack_count: {
-            U32 count = advanceSlot();
+            const U32 count = advanceSlot();
             for (int i = 0; i < count; i++) {
                 (void) POP_STACK();
             }
@@ -274,13 +274,13 @@ namespace DLS {
         // Variables
         // ------------------------------------------
         handle_op_save_global: {
-            U32 varIndex = advanceSlot();
+            const U32 varIndex = advanceSlot();
             Variables.saveGlobal(varIndex,POP_STACK());
             DISPATCH();
         }
 
         handle_op_load_global: {
-            U32 varIndex = advanceSlot();
+            const U32 varIndex = advanceSlot();
             const Value& var = Variables.getGlobal(varIndex);
             if (var.type == ValueType::Function) [[unlikely]] {
                 PlaceTapeAtScriptFunction(var, {});
@@ -293,7 +293,7 @@ namespace DLS {
         // Local stack readonly parameter "$1"
         // ------------------------------------------
         handle_op_load_local: {
-            U32 index = advanceSlot();
+            const U32 index = advanceSlot();
             if (Variables.mFuncParameterStack.size() == 0
                || Variables.mFuncParameterStack.back().size() <= index
             ) [[unlikely]] {
@@ -307,12 +307,12 @@ namespace DLS {
         // script function call with paren
         // ------------------------------------------
         handle_op_script_func: {
-            U32 varIndex = advanceSlot();
-            U32 argCount = advanceSlot();
+            const U32 varIndex = advanceSlot();
+            const U32 argCount = advanceSlot();
             const Value& var = Variables.getGlobal(varIndex);
             {
                 if (var.type == ValueType::Function) [[likely]] {
-                    static ValueVector params;
+                    ValueVector params;
                     params.resize(argCount);
                     for (S32 i = argCount - 1;i >= 0;  i--) {
                         params[i]=POP_STACK();
@@ -330,8 +330,8 @@ namespace DLS {
         // ------------------------------------------
         handle_op_save_array: {
 
-            U32 varIndex = advanceSlot();
-            U32 dimension = advanceSlot();
+            const U32 varIndex = advanceSlot();
+            const U32 dimension = advanceSlot();
 
             //-------- ... what a mess ;) ...
             if (dimension > 1) {
@@ -348,14 +348,14 @@ namespace DLS {
                         DISPATCH();
                     }
                     U32 stackOffset = 1 + (dimension - 1 - i);
-                    Value arrayIndexValue = PEEK_STACK(stackOffset);
+                    const Value arrayIndexValue = PEEK_STACK(stackOffset);
 
                     if (!arrayIndexValue.isLong() && !arrayIndexValue.isDouble()) [[unlikely]] {
                         PrintRuntimeError("Array index must be a number: ", arrayIndexValue.toString());
                         DISPATCH();
                     }
 
-                    S64 idx = arrayIndexValue.getLong();
+                    const S64 idx = arrayIndexValue.getLong();
                     if (i == dimension - 1) {
                         Variables.saveArray(var, idx, assignValue);
                         DROP_STACK(dimension + 1);
@@ -373,8 +373,8 @@ namespace DLS {
                 DISPATCH();
             }
 
-            Value assignValue = POP_STACK();
-            Value arrayIndexValue = POP_STACK();
+            const Value assignValue = POP_STACK();
+            const Value arrayIndexValue = POP_STACK();
             if (!arrayIndexValue.isLong() && !arrayIndexValue.isDouble()) [[unlikely]]{
                 PrintRuntimeError("Array index must be an number: ", arrayIndexValue.toString());
                 DISPATCH();
@@ -385,8 +385,8 @@ namespace DLS {
         }
         // --------------------------------------------------
         handle_op_load_array: {
-            U32 varIndex = advanceSlot();
-            U32 dimension = (U32)advanceSlot();
+            const U32 varIndex = advanceSlot();
+            const U32 dimension = (U32)advanceSlot();
 
             if (dimension > 1) {
                 Value var = Variables.getGlobal(varIndex);
@@ -403,15 +403,15 @@ namespace DLS {
                         DISPATCH();
                     }
 
-                    U32 stackOffset = dimension - 1 - i;
-                    Value arrayIndexValue = PEEK_STACK(stackOffset);
+                    const U32 stackOffset = dimension - 1 - i;
+                    const Value arrayIndexValue = PEEK_STACK(stackOffset);
 
                     if (!arrayIndexValue.isLong() && !arrayIndexValue.isDouble()) [[unlikely]] {
                         PrintRuntimeError("Array index must be a number: ", arrayIndexValue.toString());
                         DISPATCH();
                     }
 
-                    S64 idx = arrayIndexValue.getLong();
+                    const S64 idx = arrayIndexValue.getLong();
                     const ValueVector& curArr = Variables.getArrayByMasterIndex(var.getFastLong());
 
                     if (idx < 0 || idx >= static_cast<S64>(curArr.size())) [[unlikely]] {
@@ -428,7 +428,7 @@ namespace DLS {
                 DISPATCH();
             }
 
-            Value arrayIndexValue = POP_STACK();
+            const Value arrayIndexValue = POP_STACK();
             if (!arrayIndexValue.isLong() && !arrayIndexValue.isDouble()) [[unlikely]]{
                 PrintRuntimeError("Array index must be an number: ", arrayIndexValue.toString());
                 DISPATCH();
@@ -443,8 +443,8 @@ namespace DLS {
         }
 
         handle_op_constuct_array: {
-            U32 count = advanceSlot();
-            U32 assignTemp = advanceSlot();
+            const U32 count = advanceSlot();
+            const U32 assignTemp = advanceSlot();
 
             {
                 ValueVector arr(count);
@@ -468,43 +468,43 @@ namespace DLS {
         // Basic Math
         // ------------------------------------------
         handle_op_add: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Add>(a,a,b);
             DISPATCH();
         }
 
         handle_op_assign_add: {
-            U32 varIndex = advanceSlot();
-            Value b = POP_STACK();
+            const U32 varIndex = advanceSlot();
+            const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Add>(var,var,b);
             DISPATCH();
         }
         handle_op_assign_sub: {
-            U32 varIndex = advanceSlot();
-            Value b = POP_STACK();
+            const U32 varIndex = advanceSlot();
+            const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Sub>(var,var,b);
             DISPATCH();
         }
         handle_op_assign_mul: {
-            U32 varIndex = advanceSlot();
-            Value b = POP_STACK();
+            const U32 varIndex = advanceSlot();
+            const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Mul>(var,var,b);
             DISPATCH();
         }
         handle_op_assign_div: {
-            U32 varIndex = advanceSlot();
-            Value b = POP_STACK();
+            const U32 varIndex = advanceSlot();
+            const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Div>(var,var,b);
             DISPATCH();
         }
 
         handle_op_inc: {
-            U32 varIndex = advanceSlot();
+            const U32 varIndex = advanceSlot();
             Value& dstValue = Variables.getGlobalRef(varIndex);
 
             if (dstValue.isDouble()) [[likely]]
@@ -516,7 +516,7 @@ namespace DLS {
         }
 
         handle_op_dec: {
-            U32 varIndex = advanceSlot();
+            const U32 varIndex = advanceSlot();
             Value& dstValue = Variables.getGlobalRef(varIndex);
             if (dstValue.isDouble()) [[likely]]
                 dstValue = Value(dstValue.getDouble() - 1.0);
@@ -527,28 +527,28 @@ namespace DLS {
         }
 
         handle_op_sub: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Sub>(a,a,b);
             DISPATCH();
         }
 
         handle_op_mul: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Mul>(a,a,b);
             DISPATCH();
         }
 
         handle_op_div: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Div>(a,a,b);
             DISPATCH();
         }
 
         handle_op_modulo: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             S64 right = b.getLong();
             if (right == 0.0) [[unlikely]]  {
@@ -562,31 +562,31 @@ namespace DLS {
         // Bit's
         // ------------------------------------------
         handle_op_bit_or: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() | b.getUInt());
             DISPATCH();
         }
         handle_op_bit_xor: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() ^ b.getUInt());
             DISPATCH();
         }
         handle_op_bit_and: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() & b.getUInt());
             DISPATCH();
         }
         handle_op_bit_shl: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() << b.getUInt());
             DISPATCH();
         }
         handle_op_bit_shr: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() >> b.getUInt());
             DISPATCH();
@@ -595,13 +595,13 @@ namespace DLS {
         // And/OR
         // ------------------------------------------
         handle_op_or: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getBool() || b.getBool());
             DISPATCH();
         }
         handle_op_and: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getBool() && b.getBool());
             DISPATCH();
@@ -610,19 +610,19 @@ namespace DLS {
         // Comparison
         // ------------------------------------------
         handle_op_greater: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() > b.getDouble());
             DISPATCH();
         }
         handle_op_lower: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() < b.getDouble());
             DISPATCH();
         }
         handle_op_equal: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             if (a.isString() && b.isString()) [[unlikely]] {
                 a = Value(a.getString() == b.getString());
@@ -632,7 +632,7 @@ namespace DLS {
             DISPATCH();
         }
         handle_op_not_equal: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
 
             if (a.isString() && b.isString()) [[unlikely]] {
@@ -643,13 +643,13 @@ namespace DLS {
             DISPATCH();
         }
         handle_op_lower_equal: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() <= b.getDouble());
             DISPATCH();
         }
         handle_op_greater_equal: {
-            Value b = POP_STACK();
+            const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() >= b.getDouble());
             DISPATCH();
@@ -658,22 +658,22 @@ namespace DLS {
         // JUMP
         // ------------------------------------------
         handle_op_jump: {
-            U32 target = advanceSlot();
+            const U32 target = advanceSlot();
             pc = target;
             DISPATCH();
         }
 
         handle_op_jump_if_true: {
-            Value a = POP_STACK();
-            U32 target = advanceSlot();
+            const Value a = POP_STACK();
+            const U32 target = advanceSlot();
             if (a.getBool()) {
                 pc = target;
             }
             DISPATCH();
         }
         handle_op_jump_if_false: {
-            Value a = POP_STACK();
-            U32 target = advanceSlot();
+            const Value a = POP_STACK();
+            const U32 target = advanceSlot();
             if (!a.getBool()) {
                 pc = target;
             }
@@ -681,16 +681,16 @@ namespace DLS {
         }
 
         handle_op_jump_if_true_no_pop: {
-            Value a = PEEK_STACK(0);
-            U32 target = advanceSlot();
+            const Value a = PEEK_STACK(0);
+            const U32 target = advanceSlot();
             if (a.getBool()) {
                 pc = target;
             }
             DISPATCH();
         }
         handle_op_jump_if_false_no_pop: {
-            Value a = PEEK_STACK(0);
-            U32 target = advanceSlot();
+            const Value a = PEEK_STACK(0);
+            const U32 target = advanceSlot();
             if (!a.getBool()) {
                 pc = target;
             }
@@ -702,8 +702,8 @@ namespace DLS {
         // --- c func without push - no return value
         handle_op_cfunc_void: {
             // args count
-            U32 symid =  advanceSlot();
-            U32 numArgs = advanceSlot();
+            const U32 symid =  advanceSlot();
+            const U32 numArgs = advanceSlot();
 
             const FunctionMap::CallBack* cb = FunctionMap::GetCFunction(symid);
             if (!cb) [[unlikely]]{
@@ -759,8 +759,8 @@ namespace DLS {
         // ----- c_func with return value:
         handle_op_cfunc: {
             // args count
-            U32 symid =  advanceSlot();
-            U32 numArgs = advanceSlot();
+            const U32 symid =  advanceSlot();
+            const U32 numArgs = advanceSlot();
 
             const FunctionMap::CallBack* cb = FunctionMap::GetCFunction(symid);
             if (!cb) [[unlikely]]{
@@ -818,10 +818,10 @@ namespace DLS {
         // Object Fields
         // ------------------------------------------
         handle_op_load_field: {
-            U32 varIndex = advanceSlot();
+            const U32 varIndex = advanceSlot();
 
             U32& fieldSlot = advanceSlotRef();
-            U32 fieldSymId = fieldSlot;
+            const U32 fieldSymId = fieldSlot;
 
             Value result = Value();
 
@@ -853,10 +853,10 @@ namespace DLS {
 
         // --- save field ----
         handle_op_save_field: {
-            U32 varIndex = advanceSlot();
+            const U32 varIndex = advanceSlot();
 
             U32& fieldSlot = advanceSlotRef();
-            U32 fieldSymId = fieldSlot;
+            const U32 fieldSymId = fieldSlot;
 
             const Value& src = POP_STACK();
             const Value& var = Variables.getGlobal(varIndex);
@@ -887,8 +887,8 @@ namespace DLS {
         // forRange
         // ------------------------------------------
         handle_op_for_range_start: {
-            U32 varIndex    = tape[pc];
-            U32 exitTarget  = tape[pc+1];
+           const  U32 varIndex    = tape[pc];
+           const  U32 exitTarget  = tape[pc+1];
 
             // -- cast limit to long --
             Value& limitValue = PEEK_STACK(0);
@@ -910,8 +910,8 @@ namespace DLS {
         }
         // -----
         handle_op_for_range_jump: {
-            U32 varIndex        = tape[pc];
-            U32 bodyStartTarget = tape[pc+1];
+            const U32 varIndex        = tape[pc];
+            const U32 bodyStartTarget = tape[pc+1];
 
             Value& iter  = PEEK_STACK(0);
             Value& limit = PEEK_STACK(1);
@@ -929,32 +929,11 @@ namespace DLS {
 
             DISPATCH();
         }
-
-        // handle_op_for_range_jump: {
-        //     U32 varIndex  = tape[pc];
-        //     U32 exitTarget    = tape[pc+1];
-        //     pc+=2;
-        //     Value& dstValue = Variables.getGlobal(static_cast<size_t>(varIndex));
-        //     Value& limitValue = PEEK_STACK(0);
-        //     if ( dstValue.l + 1 >= limitValue.l ) {
-        //         pc = exitTarget;
-        //         DISPATCH();
-        //     }
-        //
-        //     if (dstValue.isLong()) [[likely]] {
-        //         dstValue.l++;
-        //     } else {
-        //         dstValue = Value(dstValue.getLong() + 1);
-        //     }
-        //
-        //     DISPATCH();
-        // }
-
         // ------------------------------------------
         // Script function def
         // ------------------------------------------
         handle_op_func_def: {
-            U32 startPosition =  advanceSlot();
+            const U32 startPosition =  advanceSlot();
             Variables.mFunctions.push_back(startPosition);
             Value subValue = Value((S64)(Variables.mFunctions.size() - 1));
             subValue.type = ValueType::Function;
@@ -965,7 +944,7 @@ namespace DLS {
         // UnAry
         // ------------------------------------------
         handle_op_unary: {
-            TokenType type = static_cast<TokenType>(advanceSlot());
+            const TokenType type = static_cast<TokenType>(advanceSlot());
             Value& val = PEEK_STACK(0);
             if (type == TokenType::Minus) {
                 if (val.isDouble()) {val.d *= -1.0; DISPATCH();}
@@ -1021,7 +1000,7 @@ namespace DLS {
     // =========================================================================
 
     size_t disassembleInstruction(const U32* code, size_t offset, const S32 stk, const size_t callstk, size_t localsSize) {
-        uint32_t opcode = code[offset];
+        const uint32_t opcode = code[offset];
         char buffer[512] = {};
         size_t pos = 0;
         auto append = [&](const char* fmt, auto... args) {
@@ -1074,7 +1053,7 @@ namespace DLS {
     }
 
     void VM::dumpTape(size_t start, size_t end) {
-        size_t tapeSize = tape.size();
+        const size_t tapeSize = tape.size();
         if (start >= tapeSize || end <= start) {
             Tools::errorf("TAPE DUMP: out of bounds: %u - %u :: %u", (U32)start, (U32)end, (U32)tapeSize);
             return;
@@ -1083,7 +1062,7 @@ namespace DLS {
             end = tapeSize;
         }
         const U32* code = tape.data() + start;
-        size_t codeSize = end - start;
+        const size_t codeSize = end - start;
         disassembleCode(code, codeSize);
     }
 

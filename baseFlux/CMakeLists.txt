@@ -45,7 +45,7 @@ endif()
 # TEST FETCH DLS or use local if available !
 set (DLS_INCLUDE "")
 set(DLS_DIR "/opt/DirtyLittleScript" CACHE PATH "Path to DLS")
-if(NOT EXISTS "${DLS_DIR}/dls/DirtyLittleScript.h")
+if(NOT EXISTS "${DLS_DIR}/src/DirtyLittleScript.h")
   # message(FATAL_ERROR "The directory DLS_DIR='${DLS_DIR}' does not contain DirtyLittleScript.h file!")
   FetchContent_Declare(
       dls
@@ -54,13 +54,13 @@ if(NOT EXISTS "${DLS_DIR}/dls/DirtyLittleScript.h")
       GIT_TAG        main
     )
     FetchContent_MakeAvailable(dls)
-    set (DLS_INCLUDE "${FETCHCONTENT_BASE_DIR}/dls-src/dls/")
+    set (DLS_INCLUDE "${FETCHCONTENT_BASE_DIR}/dls-src/src/")
 else()
-    set (DLS_INCLUDE "${DLS_DIR}/dls/")
+    set (DLS_INCLUDE "${DLS_DIR}/src/")
 endif()
 
 
-include ("${DLS_DIR}/dls/DLS_lib.cmake")
+include ("${DLS_DIR}/src/DLS_lib.cmake")
 
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")

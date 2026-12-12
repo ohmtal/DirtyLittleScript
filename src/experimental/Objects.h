@@ -12,9 +12,9 @@
 
 
 #include <vector>
-#include "Value.h"
-#include "Marshall.h"
-#include "FunctionMap.h"
+#include "core/Value.h"
+#include "core/Marshall.h"
+#include "core/FunctionMap.h"
 #include "toolbox/ArenaAllocator.h"
 
 namespace DLS {

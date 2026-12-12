@@ -19,7 +19,7 @@ endif()
 project(dlsSDL C CXX)
 
 
-include ("../dls/DLS_lib.cmake")
+include ("../src/DLS_lib.cmake")
 set (LINK_LIBS DirtyLittleScript)
 
 set(PROJECT_SRC

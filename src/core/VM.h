@@ -22,7 +22,7 @@
 
 #ifdef DLS_REGISTER
 //TEST REGISTER
-#include "RegMan.h"
+#include "experimental/RegMan.h"
 #endif
 
 #ifndef DLS_MAX_ARRAY_ELEMENTS
