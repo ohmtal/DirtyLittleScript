@@ -171,7 +171,7 @@ namespace DLS::Beat {
 
     DEFINE_NS_FUNCTION(beat,volume,float,(float newVolume),(-1.f),"float beat::volume([float])") {
         if (newVolume < 0.f) return byteBeat.getVolume();
-        byteBeat.setVolume(std::min(newVolume, 2.f)); // over gain a bit
+        byteBeat.setVolume((std::min)(newVolume, 2.f)); // over gain a bit
         return byteBeat.getVolume();
     }
 

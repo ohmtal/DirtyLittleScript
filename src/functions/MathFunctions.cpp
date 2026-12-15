@@ -160,14 +160,14 @@ namespace DLS {
         RegisterFunction("math::min", [](VM&, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 2) return false;
 
-            ret = Value(std::min(args[0].getDouble(),args[1].getDouble()));
+            ret = Value((std::min)(args[0].getDouble(), args[1].getDouble()));
             return true;
         }, "Return the smaller of two values or the first element in case of equality.");
         // ---------------------------------------------------------------------
         RegisterFunction("math::max", [](VM&, ValueSpan args, Value& ret) -> bool {
             if (args.size() != 2) return false;
 
-            ret = Value(std::max(args[0].getDouble(),args[1].getDouble()));
+            ret = Value((std::max)(args[0].getDouble(), args[1].getDouble()));
             return true;
         }, "Return the higher of two values or the first element in case of equality.");
         // ---------------------------------------------------------------------

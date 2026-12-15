@@ -33,6 +33,28 @@ find_package(SDL3 REQUIRED)
 list(APPEND LINK_LIBS SDL3::SDL3)
 add_compile_definitions(DREIZEHN_SDL3)
 
+
+# if(WIN32 AND MSVC)
+#
+#     # my SDL3 line:
+#     # ===========
+#     # cmake -B build -S . `
+#     # -DCMAKE_TOOLCHAIN_FILE="C:/opt/vcpkg/scripts/buildsystems/vcpkg.cmake" `
+#     # -DVCPKG_TARGET_TRIPLET=x64-windows `
+#     # -A x64
+#
+#    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+#     target_compile_options(${PROJECT_NAME}  PRIVATE "/Zc:wchar_t-")
+#     target_compile_definitions(${PROJECT_NAME} PRIVATE
+#         NOMINMAX
+#         UNICODE
+#         _UNICODE
+#     )
+#
+#     add_compile_options(/MP)
+# endif()
+
+
 # ------------- Main
 add_executable(${PROJECT_NAME}
     ${PROJECT_SRC}
