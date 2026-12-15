@@ -356,7 +356,9 @@ while `foo = function; return 1;; print foo` works fine.
     
 - [X] ported Trampolin from DreiZehn :)
 
-- <<< TAG 0.80 ------- 0.81 -->>
+- git commit -a -m "0.71 completed"; git push; git tag -a 0.71 -m "version 0.71"; git push --tags
+
+- <<< TAG 0.71 ------- 0.82 -->>
 
 ## maybe :
 
