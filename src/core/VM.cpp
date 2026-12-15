@@ -237,6 +237,7 @@ namespace DLS {
             STK++;
         };
 
+    #define COMPUTED_GOTO // default on!
     #if defined(COMPUTED_GOTO) && (defined(__GNUC__) || defined(__clang__))
     // --- GCC / Clang (Computed Goto) ---
     #define X(name, args, comment) &&handle_##name,
