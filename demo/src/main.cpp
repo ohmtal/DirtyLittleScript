@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
 
 // goto jump_to_end;
 
-goto jump_to_test;
+// goto jump_to_test;
 
     std::cout << "Value size check:" << sizeof(Value) << "\n";
     std::cout << "ValueType size check:" << sizeof(ValueType) << "\n";
@@ -235,7 +235,7 @@ mySrc = R"(
     print "cast float:" float::cast 10
     print "get variable type" getType arr
     print " PARSE ERROR expected:"
-    fn
+    function
 )"; Run(mySrc);
 
 
@@ -281,7 +281,6 @@ mySrc = R"(
 Run(mySrc);
 
 
-
 mySrc = R"(
     arr = { 10 20 math::rand}
     forRange i 3; print i arr[i] ;;
@@ -302,11 +301,11 @@ Run(mySrc);
 
 mySrc = R"(
     arr[0] = { 10 20 30 }
-    print arr[0][2]
+    print "arr[0][2]" arr[0][2]
     arr[1] = { 40 50 60 }
-    print arr[1][0]
+    print "arr[1][0]" arr[1][0]
     arr[1][0]  = 4711
-    print arr[1][0]
+    print "arr[1][0]" arr[1][0]
 )";
 Run(mySrc);
 
@@ -377,7 +376,7 @@ Run(mySrc);
 mySrc = R"(
     print("Testing","Paren with function call<<")
     print("Testing read only parameter for script function")
-    myFunc = fn
+    myFunc = function
         print "p1:" $0 "p2:" $1
     end
     myFunc(10,20)
@@ -391,7 +390,7 @@ mySrc = R"(
 Run(mySrc);
 
 
-jump_to_test:
+
 RegisterTrampel();
 mySrc = R"(
     print("------------------- Testing Trampolin -------------------------")
@@ -412,6 +411,7 @@ mySrc = R"(
 )";
 Run(mySrc);
 
+jump_to_test:
 jump_to_end:
 Tools::printf("");
 

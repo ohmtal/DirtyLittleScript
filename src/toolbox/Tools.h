@@ -12,6 +12,12 @@
 #include <ctime>
 #include <chrono>
 
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <time.h>
+#endif
+
 namespace DLS::Tools{
     // ------------------------------------------------------------------
     enum class LogLevel {

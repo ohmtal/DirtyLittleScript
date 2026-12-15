@@ -168,9 +168,15 @@ namespace DLS {
     }
 
     // -----------------------------------------------------------------------------
-    #define DISPATCH() goto *dispatch_table[tape[pc++]]
-    #define DISPATCH_OPCODE(op) goto *dispatch_table[op]
+    // #define DISPATCH() goto* dispatch_table[tape[pc++]]
+    // #define DISPATCH_OPCODE(op) goto* dispatch_table[op]
 
+    // -----------------------------------------------------------------------------
+    enum OpCode : uint32_t {
+        #define X(name, args, comment) OP_##name,
+        OP_CODE_LIST
+        #undef X
+    };
     // -----------------------------------------------------------------------------
     Value VM::run()  {
         if (tape.size() == 0 || pc + 1 >= tape.size()) [[unlikely]]{
@@ -231,17 +237,37 @@ namespace DLS {
             STK++;
         };
 
-        #define X(name, args, comment) &&handle_##name,
-        constexpr void* dispatch_table[] = {
-            OP_CODE_LIST
+    #if defined(__GNUC__) || defined(__clang__)
+    // --- GCC / Clang (Computed Goto) ---
+    #define X(name, args, comment) &&handle_##name,
+            static const void* dispatch_table[] = {
+                OP_CODE_LIST
         };
-        #undef X
+    #undef X
+
+    #define TARGET(name)        handle_##name:
+    #define DISPATCH()          goto *dispatch_table[tape[pc++]]
+    #define DISPATCH_OPCODE(op) goto *dispatch_table[op]
 
         DISPATCH();
+
+    #else
+    // --- MSVC / Krempel ---
+    #define TARGET(name)        case name:
+    #define DISPATCH()          { current_op = tape[pc++]; goto vm_dispatch; }
+    #define DISPATCH_OPCODE(op) { current_op = (op); goto vm_dispatch; }
+
+        
+    uint32_t current_op = tape[pc++];
+    vm_dispatch:
+    switch (current_op) {
+    #endif
+
+
         // ------------------------------------------
         // Exit (last for jump offsets)
         // ------------------------------------------
-        handle_op_exit: {
+        TARGET(op_exit) {
             if ( STK > 0) {
                 return stack[STK - 1];
             }
@@ -251,12 +277,12 @@ namespace DLS {
         // ------------------------------------------
         // POP
         // ------------------------------------------
-        handle_op_pop_stack: {
+        TARGET(op_pop_stack) {
             (void) POP_STACK();
             DISPATCH();
         }
 
-        handle_op_pop_stack_count: {
+        TARGET(op_pop_stack_count) {
             const U32 count = advanceSlot();
             for (int i = 0; i < count; i++) {
                 (void) POP_STACK();
@@ -266,20 +292,20 @@ namespace DLS {
         // ------------------------------------------
         // DUP(licate)
         // ------------------------------------------
-        handle_op_dup: {
+        TARGET(op_dup) {
             DUP_STACK();
             DISPATCH();
         }
         // ------------------------------------------
         // Variables
         // ------------------------------------------
-        handle_op_save_global: {
+        TARGET(op_save_global) {
             const U32 varIndex = advanceSlot();
             Variables.saveGlobal(varIndex,POP_STACK());
             DISPATCH();
         }
 
-        handle_op_load_global: {
+        TARGET(op_load_global) {
             const U32 varIndex = advanceSlot();
             const Value& var = Variables.getGlobal(varIndex);
             if (var.type == ValueType::Function) [[unlikely]] {
@@ -292,7 +318,7 @@ namespace DLS {
         // ------------------------------------------
         // Local stack readonly parameter "$1"
         // ------------------------------------------
-        handle_op_load_local: {
+        TARGET(op_load_local) {
             const U32 index = advanceSlot();
             if (Variables.mFuncParameterStack.size() == 0
                || Variables.mFuncParameterStack.back().size() <= index
@@ -306,7 +332,7 @@ namespace DLS {
         // ------------------------------------------
         // script function call with paren
         // ------------------------------------------
-        handle_op_script_func: {
+        TARGET(op_script_func) {
             const U32 varIndex = advanceSlot();
             const U32 argCount = advanceSlot();
             const Value& var = Variables.getGlobal(varIndex);
@@ -328,7 +354,7 @@ namespace DLS {
         // ------------------------------------------
         // Array
         // ------------------------------------------
-        handle_op_save_array: {
+        TARGET(op_save_array) {
 
             const U32 varIndex = advanceSlot();
             const U32 dimension = advanceSlot();
@@ -384,7 +410,7 @@ namespace DLS {
             DISPATCH();
         }
         // --------------------------------------------------
-        handle_op_load_array: {
+        TARGET(op_load_array) {
             const U32 varIndex = advanceSlot();
             const U32 dimension = (U32)advanceSlot();
 
@@ -437,12 +463,12 @@ namespace DLS {
             DISPATCH();
         }
 
-        handle_op_clear_temp_arrays:{
+        TARGET(op_clear_temp_arrays){
             Variables.ArrayFreeTemp();
             DISPATCH();
         }
 
-        handle_op_constuct_array: {
+        TARGET(op_constuct_array) {
             const U32 count = advanceSlot();
             const U32 assignTemp = advanceSlot();
 
@@ -460,42 +486,42 @@ namespace DLS {
         // ------------------------------------------
         // Literal
         // ------------------------------------------
-        handle_op_literal: {
+        TARGET(op_literal) {
             PUSH_STACK(Variables.getLiteral(advanceSlot()));
             DISPATCH();
         }
         // ------------------------------------------
         // Basic Math
         // ------------------------------------------
-        handle_op_add: {
+        TARGET(op_add) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Add>(a,a,b);
             DISPATCH();
         }
 
-        handle_op_assign_add: {
+        TARGET(op_assign_add) {
             const U32 varIndex = advanceSlot();
             const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Add>(var,var,b);
             DISPATCH();
         }
-        handle_op_assign_sub: {
+        TARGET(op_assign_sub) {
             const U32 varIndex = advanceSlot();
             const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Sub>(var,var,b);
             DISPATCH();
         }
-        handle_op_assign_mul: {
+        TARGET(op_assign_mul) {
             const U32 varIndex = advanceSlot();
             const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
             doMath<MathOp::Mul>(var,var,b);
             DISPATCH();
         }
-        handle_op_assign_div: {
+        TARGET(op_assign_div) {
             const U32 varIndex = advanceSlot();
             const Value b = POP_STACK();
             Value& var = Variables.getGlobalRef(varIndex);
@@ -503,7 +529,7 @@ namespace DLS {
             DISPATCH();
         }
 
-        handle_op_inc: {
+        TARGET(op_inc) {
             const U32 varIndex = advanceSlot();
             Value& dstValue = Variables.getGlobalRef(varIndex);
 
@@ -515,7 +541,7 @@ namespace DLS {
             DISPATCH();
         }
 
-        handle_op_dec: {
+        TARGET(op_dec) {
             const U32 varIndex = advanceSlot();
             Value& dstValue = Variables.getGlobalRef(varIndex);
             if (dstValue.isDouble()) [[likely]]
@@ -526,28 +552,28 @@ namespace DLS {
             DISPATCH();
         }
 
-        handle_op_sub: {
+        TARGET(op_sub) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Sub>(a,a,b);
             DISPATCH();
         }
 
-        handle_op_mul: {
+        TARGET(op_mul) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Mul>(a,a,b);
             DISPATCH();
         }
 
-        handle_op_div: {
+        TARGET(op_div) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             doMath<MathOp::Div>(a,a,b);
             DISPATCH();
         }
 
-        handle_op_modulo: {
+        TARGET(op_modulo) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             S64 right = b.getLong();
@@ -561,31 +587,31 @@ namespace DLS {
         // ------------------------------------------
         // Bit's
         // ------------------------------------------
-        handle_op_bit_or: {
+        TARGET(op_bit_or) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() | b.getUInt());
             DISPATCH();
         }
-        handle_op_bit_xor: {
+        TARGET(op_bit_xor) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() ^ b.getUInt());
             DISPATCH();
         }
-        handle_op_bit_and: {
+        TARGET(op_bit_and) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() & b.getUInt());
             DISPATCH();
         }
-        handle_op_bit_shl: {
+        TARGET(op_bit_shl) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() << b.getUInt());
             DISPATCH();
         }
-        handle_op_bit_shr: {
+        TARGET(op_bit_shr) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getUInt() >> b.getUInt());
@@ -594,13 +620,13 @@ namespace DLS {
         // ------------------------------------------
         // And/OR
         // ------------------------------------------
-        handle_op_or: {
+        TARGET(op_or) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getBool() || b.getBool());
             DISPATCH();
         }
-        handle_op_and: {
+        TARGET(op_and) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getBool() && b.getBool());
@@ -609,19 +635,19 @@ namespace DLS {
         // ------------------------------------------
         // Comparison
         // ------------------------------------------
-        handle_op_greater: {
+        TARGET(op_greater) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() > b.getDouble());
             DISPATCH();
         }
-        handle_op_lower: {
+        TARGET(op_lower) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() < b.getDouble());
             DISPATCH();
         }
-        handle_op_equal: {
+        TARGET(op_equal) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             if (a.isString() && b.isString()) [[unlikely]] {
@@ -631,7 +657,7 @@ namespace DLS {
             a = Value(a.getDouble() == b.getDouble());
             DISPATCH();
         }
-        handle_op_not_equal: {
+        TARGET(op_not_equal) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
 
@@ -642,13 +668,13 @@ namespace DLS {
             a = Value(a.getDouble() != b.getDouble());
             DISPATCH();
         }
-        handle_op_lower_equal: {
+        TARGET(op_lower_equal) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() <= b.getDouble());
             DISPATCH();
         }
-        handle_op_greater_equal: {
+        TARGET(op_greater_equal) {
             const Value b = POP_STACK();
             Value& a = PEEK_STACK(0);
             a = Value(a.getDouble() >= b.getDouble());
@@ -657,13 +683,13 @@ namespace DLS {
         // ------------------------------------------
         // JUMP
         // ------------------------------------------
-        handle_op_jump: {
+        TARGET(op_jump) {
             const U32 target = advanceSlot();
             pc = target;
             DISPATCH();
         }
 
-        handle_op_jump_if_true: {
+        TARGET(op_jump_if_true) {
             const Value a = POP_STACK();
             const U32 target = advanceSlot();
             if (a.getBool()) {
@@ -671,7 +697,7 @@ namespace DLS {
             }
             DISPATCH();
         }
-        handle_op_jump_if_false: {
+        TARGET(op_jump_if_false) {
             const Value a = POP_STACK();
             const U32 target = advanceSlot();
             if (!a.getBool()) {
@@ -680,7 +706,7 @@ namespace DLS {
             DISPATCH();
         }
 
-        handle_op_jump_if_true_no_pop: {
+        TARGET(op_jump_if_true_no_pop) {
             const Value a = PEEK_STACK(0);
             const U32 target = advanceSlot();
             if (a.getBool()) {
@@ -688,7 +714,7 @@ namespace DLS {
             }
             DISPATCH();
         }
-        handle_op_jump_if_false_no_pop: {
+        TARGET(op_jump_if_false_no_pop) {
             const Value a = PEEK_STACK(0);
             const U32 target = advanceSlot();
             if (!a.getBool()) {
@@ -700,7 +726,7 @@ namespace DLS {
         // C-Function call
         // ------------------------------------------
         // --- c func without push - no return value
-        handle_op_cfunc_void: {
+        TARGET(op_cfunc_void) {
             // args count
             const U32 symid =  advanceSlot();
             const U32 numArgs = advanceSlot();
@@ -757,7 +783,7 @@ namespace DLS {
         }
 
         // ----- c_func with return value:
-        handle_op_cfunc: {
+        TARGET(op_cfunc) {
             // args count
             const U32 symid =  advanceSlot();
             const U32 numArgs = advanceSlot();
@@ -817,7 +843,7 @@ namespace DLS {
         // ------------------------------------------
         // Object Fields
         // ------------------------------------------
-        handle_op_load_field: {
+        TARGET(op_load_field) {
             const U32 varIndex = advanceSlot();
 
             U32& fieldSlot = advanceSlotRef();
@@ -852,7 +878,7 @@ namespace DLS {
         }
 
         // --- save field ----
-        handle_op_save_field: {
+        TARGET(op_save_field) {
             const U32 varIndex = advanceSlot();
 
             U32& fieldSlot = advanceSlotRef();
@@ -886,7 +912,7 @@ namespace DLS {
         // ------------------------------------------
         // forRange
         // ------------------------------------------
-        handle_op_for_range_start: {
+        TARGET(op_for_range_start) {
            const  U32 varIndex    = tape[pc];
            const  U32 exitTarget  = tape[pc+1];
 
@@ -909,7 +935,7 @@ namespace DLS {
             DISPATCH();
         }
         // -----
-        handle_op_for_range_jump: {
+        TARGET(op_for_range_jump) {
             const U32 varIndex        = tape[pc];
             const U32 bodyStartTarget = tape[pc+1];
 
@@ -932,7 +958,7 @@ namespace DLS {
         // ------------------------------------------
         // Script function def
         // ------------------------------------------
-        handle_op_func_def: {
+        TARGET(op_func_def) {
             const U32 startPosition =  advanceSlot();
             Variables.mFunctions.push_back(startPosition);
             Value subValue = Value((S64)(Variables.mFunctions.size() - 1));
@@ -943,7 +969,7 @@ namespace DLS {
         // ------------------------------------------
         // UnAry
         // ------------------------------------------
-        handle_op_unary: {
+        TARGET(op_unary) {
             const TokenType type = static_cast<TokenType>(advanceSlot());
             Value& val = PEEK_STACK(0);
             if (type == TokenType::Minus) {
@@ -967,7 +993,7 @@ namespace DLS {
         // ------------------------------------------
         // Return
         // ------------------------------------------
-        handle_op_return: {
+        TARGET(op_return) {
             if (Variables.mFuncParameterStack.size() > 1)
                 Variables.mFuncParameterStack.pop_back();
 
@@ -989,10 +1015,20 @@ namespace DLS {
             DISPATCH();
         }
         // ------------------------------------------
-        handle_op_invalid:{
+        TARGET(op_invalid) {
             return Value(0);
         }
         // ------------------------------------------
+    #if !defined(__GNUC__) && !defined(__clang__)
+        default:
+            Tools::errorf("INVALID OPCODE! %u", current_op);
+            return Value(0);;
+    } // switch
+    #endif
+
+    #undef TARGET
+    #undef DISPATCH
+    #undef DISPATCH_OPCODE
     } //run
 
     // =========================================================================
