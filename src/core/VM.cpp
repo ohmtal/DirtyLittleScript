@@ -237,7 +237,7 @@ namespace DLS {
             STK++;
         };
 
-    #if defined(__GNUC__) || defined(__clang__)
+    #if defined(COMPUTED_GOTO) && (defined(__GNUC__) || defined(__clang__))
     // --- GCC / Clang (Computed Goto) ---
     #define X(name, args, comment) &&handle_##name,
             static const void* dispatch_table[] = {
@@ -257,7 +257,7 @@ namespace DLS {
     #define DISPATCH()          { current_op = tape[pc++]; goto vm_dispatch; }
     #define DISPATCH_OPCODE(op) { current_op = (op); goto vm_dispatch; }
 
-        
+
     uint32_t current_op = tape[pc++];
     vm_dispatch:
     switch (current_op) {
@@ -1019,7 +1019,7 @@ namespace DLS {
             return Value(0);
         }
         // ------------------------------------------
-    #if !defined(__GNUC__) && !defined(__clang__)
+    #if !defined(COMPUTED_GOTO) || (!defined(__GNUC__) && !defined(__clang__))
         default:
             Tools::errorf("INVALID OPCODE! %u", current_op);
             return Value(0);;
