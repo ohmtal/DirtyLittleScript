@@ -238,6 +238,7 @@ namespace DLS {
                 else if (id == "return") { tokens.push_back({TokenType::Return, "return"});  }
                 else if (id == "continue") { tokens.push_back({TokenType::Continue, "continue"});  }
                 else if (id == "while") { tokens.push_back({TokenType::While, "while"});  }
+                else if (id == "const") { tokens.push_back({TokenType::Const, "const"});  }
                 else if (id == "forrange") { tokens.push_back({TokenType::ForRange, "forrange"});  }
                 else if (id == "forRange") { tokens.push_back({TokenType::ForRange, "forRange"});  }
                 else if (id == "and") { tokens.push_back({TokenType::And, "and"});  }

@@ -63,6 +63,7 @@ private:
     bool parseStringLiteral();
     bool parseParen();
     bool parseIdentifier();
+    bool parseConst();
     bool parseFn();
     bool parseCurly();
 

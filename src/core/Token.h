@@ -48,6 +48,7 @@ namespace DLS{
         , Colon
         , Not
         , Tilde
+        , Const
         , NoToken // for peekPrev pos < 1
         , EOLToken
         , EOFToken

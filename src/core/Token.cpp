@@ -82,6 +82,8 @@ namespace DLS{
             case TokenType::Not:            return "Not";
             case TokenType::Tilde:          return "Tilde";
 
+            case TokenType::Const:          return "Const";
+
             case TokenType::Semicolon:      return "Semicolon";
             case TokenType::EOLToken:       return "EOLToken";
             case TokenType::EOFToken:       return "EOFToken";

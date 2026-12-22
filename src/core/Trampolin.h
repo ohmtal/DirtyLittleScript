@@ -88,7 +88,7 @@ struct StructMarshallTraits {
 
 template<typename StructType>
 inline U16 RegisterStructTranslator(DLS::Marshall::GenericStructTranslator<StructType>* trans) {
-    U16 id = RegisterStructTranslator(static_cast<IStructTranslator*>(trans));
+    U16 id = internalRegisterStructTranslator(static_cast<IStructTranslator*>(trans));
     if constexpr (StructMarshallTraits<StructType>::isRegistered) {
         StructMarshallTraits<StructType>::marshallId = id;
     }
@@ -163,6 +163,48 @@ struct FunctionTraits<Ret(*)(Args...)> {
 template <typename R, typename... Args>
 struct FunctionTraits<R(*)(Args...) noexcept> : FunctionTraits<R(*)(Args...)> {};
 
+
+// =============================================================================
+// Lambda call inside RegisterAutoFunction
+template<typename Class, typename Ret, typename... Args>
+struct FunctionTraits<Ret(Class::*)(Args...)> {
+    using ReturnType = Ret;
+    using ArgsTuple = std::tuple<Class*, std::decay_t<Args>...>;
+    static constexpr bool isMember = true;
+};
+
+template<typename Class, typename Ret, typename... Args>
+struct FunctionTraits<Ret(Class::*)(Args...) const> : FunctionTraits<Ret(Class::*)(Args...)> {};
+
+template<typename Func>
+struct FunctionTraits : FunctionTraits<decltype(&std::decay_t<Func>::operator())> {
+    static constexpr bool isMember = false;
+};
+
+template<typename Class, typename Ret, typename... Args>
+struct LambdaCallTraits {
+    using ReturnType = Ret;
+    using ArgsTuple = std::tuple<std::decay_t<Args>...>;
+    static constexpr bool isMember = false;
+};
+
+template<typename Func>
+requires requires { &std::decay_t<Func>::operator(); }
+struct FunctionTraits<Func> {
+private:
+    template<typename C, typename R, typename... A>
+    static LambdaCallTraits<C, R, A...> deduce(R(C::*)(A...) const);
+
+    template<typename C, typename R, typename... A>
+    static LambdaCallTraits<C, R, A...> deduce(R(C::*)(A...));
+
+    using Deduced = decltype(deduce(&std::decay_t<Func>::operator()));
+public:
+    using ReturnType = typename Deduced::ReturnType;
+    using ArgsTuple  = typename Deduced::ArgsTuple;
+    static constexpr bool isMember = false;
+};
+
 // =============================================================================
 // =============================================================================
 
@@ -186,10 +228,10 @@ bool extractArg(ValueSpan args, const DefaultsTuple& defaults, TargetType& outVa
 template<typename Ret, typename... Args, typename... Defaults, size_t... Is>
 bool invokeTrampoline(
     Ret(*func)(Args...),
-                      ValueSpan args,
-                      Value& ret,
-                      const std::tuple<Defaults...>& defaults,
-                      std::index_sequence<Is...>
+    ValueSpan args,
+    Value& ret,
+    const std::tuple<Defaults...>& defaults,
+    std::index_sequence<Is...>
 ) {
     constexpr size_t totalArgs = sizeof...(Args);
     constexpr size_t numDefaults = sizeof...(Defaults);

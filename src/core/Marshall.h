@@ -157,7 +157,7 @@ namespace DLS::Marshall {
 
     public:
         template <typename MemberType>
-        void registerField(const char* name, MemberType StructType::* fieldTarget) {
+        auto registerField(const char* name, MemberType StructType::* fieldTarget) {
             U32 symbolId = DLS::SymbolTable::insert(name);
             size_t offset = reinterpret_cast<size_t>(&(static_cast<StructType*>(nullptr)->*fieldTarget));
 
@@ -170,7 +170,9 @@ namespace DLS::Marshall {
 
             mFieldLookup[symbolId] = info.arrayIndex;
             mFieldStack.push_back(info);
+            return this;
         }
+
         // ---------------------------------------------------------------------
         bool getFieldRegister(U32 fieldSymbolId, size_t& target) override {
             auto it = mFieldLookup.find(fieldSymbolId);
@@ -253,7 +255,7 @@ namespace DLS::Marshall {
         }
     };
 // ----------------------------------------------------------------------------
-inline U16 RegisterStructTranslator(IStructTranslator* trans) {
+inline U16 internalRegisterStructTranslator(IStructTranslator* trans) {
     if (StructTranslatorMap.size() == 0) StructTranslatorMap.push_back(nullptr); //dont want a 0
     U16 result = (U16)StructTranslatorMap.size();
     trans->mMashallId = result;

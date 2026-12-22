@@ -71,21 +71,28 @@ namespace DLS::Flux {
         return true;
     }
     // -------------------------------------------------------------------------
-    struct TestObject: public GenericObject {
-        float foo = 0.f;
-        std::string bar = "yes";
-
-        TestObject() { }
-
-        static void initFields() {
-            auto* tl = CREATE_TRANSLATOR(TestObject);
-            tl->registerField("foo", &TestObject::foo);
-            tl->registerField("bar", &TestObject::bar);
-            sMarshallId = RegisterStructTranslator(tl);
-            sTranslator = tl;
-        }
-
-    };
+    // struct TestObject: public GenericObject {
+    //     float foo = 0.f;
+    //     std::string bar = "yes";
+    //
+    //     TestObject() { }
+    //
+    //
+    //     static TestObject* ScriptConstruct() {
+    //         TestObject* obj = new TestObject();
+    //         return obj;
+    //     }
+    //
+    //     static void RegisterObject() {
+    //         auto* tl = CREATE_TRANSLATOR(TestObject)
+    //             ->registerField("foo", &TestObject::foo)
+    //             ->registerField("bar", &TestObject::bar);
+    //         sMarshallId = RegisterStructTranslator(tl);
+    //         sTranslator = tl;
+    //
+    //         RegisterAutoFunction("Test::new",&TestObject::ScriptConstruct);
+    //     }
+    // };
     // -------------------------------------------------------------------------
     SDL_FRect* Rect_new(float x,float y,float w,float h)
     {
@@ -118,96 +125,56 @@ namespace DLS::Flux {
 
     // -------------------------------------------------------------------------
     void RegisterSDLTypes() {
-
-        // new CREATE_TRANSLATOR macro for: `new DLS::Marshall::GenericStructTranslator<SDL_FRect>();`
-        auto* frectTranslator = CREATE_TRANSLATOR(SDL_FRect);
-        frectTranslator->registerField("x", &SDL_FRect::x);
-        frectTranslator->registerField("y", &SDL_FRect::y);
-        frectTranslator->registerField("w", &SDL_FRect::w);
-        frectTranslator->registerField("h", &SDL_FRect::h);
-        SDL_FRectID = RegisterStructTranslator(frectTranslator);
-
+        {
+            auto* tl = CREATE_TRANSLATOR(SDL_FRect)
+                ->registerField("x", &SDL_FRect::x)
+                ->registerField("y", &SDL_FRect::y)
+                ->registerField("w", &SDL_FRect::w)
+                ->registerField("h", &SDL_FRect::h)
+            ;
+            SDL_FRectID = RegisterStructTranslator(tl);
+        }
         RegisterAutoFunction("Rect::new",&Rect_new,std::make_tuple(0.f,0.f,0.f,0.f),"Rect::new(x,y,w,h)");
-
-        // FunctionMap::RegisterFunction("Rect::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-        //     SDL_FRect* p = new SDL_FRect();
-        //     DLS::GarbageList.Add(p);
-        //     ret = Value(p);
-        //     ret.marshallId = SDL_FRectID;
-        //
-        //     if (args.size() > 0 && args[0].isArray()) {
-        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-        //     }
-        //     return true;
-        // }, "Create a Rect (x,y,w,h).");
 
         // ---------------------------------------------------------------------
         // SDL_FPoint with marshalling
         // ---------------------------------------------------------------------
-        auto* fpointTranslator = new DLS::Marshall::GenericStructTranslator<SDL_FPoint>();
-        fpointTranslator->registerField("x", &SDL_FPoint::x);
-        fpointTranslator->registerField("y", &SDL_FPoint::y);
-        SDL_FPointID = RegisterStructTranslator(fpointTranslator);
+        {
+            auto* tl = CREATE_TRANSLATOR(SDL_FPoint)
+                ->registerField("x",&SDL_FPoint::x)
+                ->registerField("y",&SDL_FPoint::y)
+            ;
+            SDL_FPointID = RegisterStructTranslator(tl);
 
+        }
         RegisterAutoFunction("Point::new",&Point_new,std::make_tuple(0.f,0.f),"Point::new(x,y)");
-        // FunctionMap::RegisterFunction("Point::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-        //     SDL_FPoint* p = new SDL_FPoint();
-        //     DLS::GarbageList.Add(p);
-        //     ret = Value(p);
-        //     ret.marshallId = SDL_FPointID;
-        //     if (args.size() > 0 && args[0].isArray()) {
-        //         // MapArrayFPoint(args[0], *p);
-        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-        //     }
-        //     return true;
-        // }, "Create a Point (x,y)");
+
         // ---------------------------------------------------------------------
         // SDL_FPoint3 with marshalling
         // ---------------------------------------------------------------------
-        auto* fpoint3Translator = new DLS::Marshall::GenericStructTranslator<SDL_FPoint3>();
-        fpoint3Translator->registerField("x", &SDL_FPoint3::x);
-        fpoint3Translator->registerField("y", &SDL_FPoint3::y);
-        fpoint3Translator->registerField("z", &SDL_FPoint3::z);
-        SDL_FPoint3ID = RegisterStructTranslator(fpoint3Translator);
+        {
+            auto* tl = CREATE_TRANSLATOR(SDL_FPoint3)
+                ->registerField("x", &SDL_FPoint3::x)
+                ->registerField("y", &SDL_FPoint3::y)
+                ->registerField("z", &SDL_FPoint3::z);
+            SDL_FPoint3ID = RegisterStructTranslator(tl);
 
+        }
         RegisterAutoFunction("Point3::new",&Point3_new,std::make_tuple(0.f,0.f,0.f),"Point3::new(x,y,z)");
-        // FunctionMap::RegisterFunction("Point3::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-        //     SDL_FPoint3* p = new SDL_FPoint3();
-        //     DLS::GarbageList.Add(p);
-        //     ret = Value(p);
-        //     ret.marshallId = SDL_FPoint3ID;
-        //     if (args.size() > 0 && args[0].isArray()) {
-        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-        //     }
-        //     return true;
-        // }, "Create a Point3 (x,y,z)");
         // ---------------------------------------------------------------------
         // SDL_Color with marshalling
         // ---------------------------------------------------------------------
-        auto* colorTranslator = new DLS::Marshall::GenericStructTranslator<SDL_Color>();
-        colorTranslator->registerField("r", &SDL_Color::r);
-        colorTranslator->registerField("g", &SDL_Color::g);
-        colorTranslator->registerField("b", &SDL_Color::b);
-        colorTranslator->registerField("a", &SDL_Color::a);
-        SDL_ColorID = RegisterStructTranslator(colorTranslator);
+        {
+            auto* tl = CREATE_TRANSLATOR(SDL_Color)
+            ->registerField("r", &SDL_Color::r)
+            ->registerField("g", &SDL_Color::g)
+            ->registerField("b", &SDL_Color::b)
+            ->registerField("a", &SDL_Color::a);
+            SDL_ColorID = RegisterStructTranslator(tl);
 
+        }
         RegisterAutoFunction("Color::new",&Color_new,std::make_tuple(200,200,200,255),"Color::new(r,g,b,a)");
 
-        // FunctionMap::RegisterFunction("Color::new", [](VM& vm, ValueSpan args, Value& ret) -> bool {
-        //     SDL_Color* p = new SDL_Color();
-        //     DLS::GarbageList.Add(p);
-        //     ret = Value(p);
-        //     ret.marshallId = SDL_ColorID;
-        //     if (args.size() > 0 && args[0].isArray()) {
-        //         DLS::Marshall::IStructTranslator* tl = DLS::Marshall::getStructTranslator(ret);
-        //         if (tl) tl->saveArrayValue(ret,vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong()));
-        //     }
-        //     return true;
-        // }, "Create a Color (r,g,b,a)");
-        // ---------------------------------------------------------------------
     }
 
 }// namespace DLS::Flux

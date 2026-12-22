@@ -102,6 +102,8 @@ bool Parser::parsePrimary() {
             if (!parseIdentifier()) return false;
         }
         break;
+        // ~~~~ Const ~~~~
+        case TokenType::Const: if (!parseConst()) return false; break;
         // ~~~~ Functions ~~~~
         case TokenType::Fn: if (!parseFn()) return false; break;
 
@@ -411,9 +413,7 @@ bool Parser::parseLocalStackVar() {
 // -------------------------------------------------------------------------
 //  Primary sub: NumberLiteral
 // -------------------------------------------------------------------------
-bool Parser::parseNumberLiteral() {
-    Token t = advance();
-    std::string rawValue = t.mValue;
+Value getNumberLiteral(const std::string& rawValue) {
     Value evaluatedValue;
 
     char* endptr = nullptr;
@@ -425,11 +425,12 @@ bool Parser::parseNumberLiteral() {
         if (haveDot) evaluatedValue = Value(resDouble);
         else evaluatedValue =  Value((S64)resDouble);
     }
-
-
+    return evaluatedValue;
+}
+bool Parser::parseNumberLiteral() {
+    Token t = advance();
+    Value evaluatedValue = getNumberLiteral(t.mValue);
     emitLiteral(evaluatedValue);
-    // vm->emitCode(op_literal );
-    // vm->emitTapeChunk(vm->Variables.saveLiteral(evaluatedValue));
     return true;
 }
 // -------------------------------------------------------------------------
@@ -462,13 +463,58 @@ bool  Parser::parseParen() {
 // -------------------------------------------------------------------------
 //  Primary sub: Identifier
 // -------------------------------------------------------------------------
+bool Parser::parseConst() {
+    advance(); //const
+
+    std::string variable = "";
+    if (peek().mType != TokenType::Identifier) {
+        PrintParseError("const need a variable name");
+        return false;
+    } else {
+        variable = peek().mValue;
+        advance();
+    }
+    if (peek().mType != TokenType::Assign) {
+        PrintParseError("const missing assign");
+        return false;
+    } else {
+        advance();
+    }
+    Value evaluatedValue;
+    switch (peek().mType) {
+        // ~~~~ Number ~~~~
+        case TokenType::NumberLiteral: {
+            evaluatedValue = getNumberLiteral(peek().mValue);
+        }
+        break;
+        // ~~~~ String ~~~~
+        case TokenType::StringLiteral: {
+            evaluatedValue = Value(peek().mValue);
+        }
+        break;
+        default:
+            PrintParseError("const need a number or string literal");
+            return false;
+    }
+    advance(); //literal
+    FunctionMap::RegisterConstants(variable,evaluatedValue);
+
+    return true;
+}
+// -------------------------------------------------------------------------
+//  Primary sub: Identifier
+// -------------------------------------------------------------------------
 bool Parser::parseIdentifier() {
     Token t = peek();
     advance(); // eat
     U32 symId = SymbolTable::insert(t.mValue);
 
+    // --- constant
+    if (Value* constansPointer = FunctionMap::getConstants(symId);constansPointer) {
+        emitLiteral(*constansPointer);
+    }
     // --- Function ----
-    if (FunctionMap::IsCFunction(symId)) {
+    else if (FunctionMap::IsCFunction(symId)) {
         U32 argCount = 0;
         ArrayConstructed = false;
         ArrayAssign = true;
@@ -650,10 +696,7 @@ bool Parser::parseIdentifier() {
         }
     }
 
-    // --- constant
-    else if (Value* constansPointer = FunctionMap::getConstants(symId);constansPointer) {
-        emitLiteral(*constansPointer);
-    }
+
     // --- ERROR :: invalid Identifier
     else {
         PrintParseError("Invalid Identifier:", t.mValue);
