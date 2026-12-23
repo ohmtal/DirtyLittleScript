@@ -209,6 +209,7 @@ bool Parser::parseMath(int minPrecedence) {
             return false;
         }
 
+
         if (isInlineMathType(op.mType)) {
             // override op_load_global
             if (lastGlobalRegister() < OP_NO_OP) {
@@ -474,6 +475,19 @@ bool Parser::parseConst() {
         variable = peek().mValue;
         advance();
     }
+
+    // validate is in use:
+    U32 symId = SymbolTable::insert(variable);
+    if (FunctionMap::IsCFunction(symId)) {
+        PrintParseError("function can not be defined as const!");
+        return false;
+    }
+    if (vm->Variables.getGlobalRegister(symId) >= 0) {
+        PrintParseError("variable can not be defined as const!");
+        return false;
+    }
+
+
     if (peek().mType != TokenType::Assign) {
         PrintParseError("const missing assign");
         return false;
@@ -714,6 +728,30 @@ bool Parser::parseFn() {
 
     size_t rewind_POS = vm->tell();
     U32 savLineNumer = lineNumber;
+
+    // localVarsMap.clear();
+    // if (peek().mType == TokenType::LParen) {
+    //     advance();
+    //     U8 i = 0;
+    //     while (peek().mType != TokenType::RParen && peek().mType !=TokenType::EOFToken  ) {
+    //         if (peek().mType==TokenType::Dollar ) {
+    //             advance();
+    //             if (peek().mType==TokenType::Identifier) {
+    //                 localVarsMap.insert({peek().mValue,i});
+    //                 advance();
+    //                 i++;
+    //             } else {
+    //                 PrintParseError("Local variable Identifier expected.");
+    //                 return false;
+    //             }
+    //         }
+    //     }
+    //     if (peek().mType != TokenType::RParen) {
+    //         PrintParseError("Right Paren expected.");
+    //         return false;
+    //     }
+    //     advance();
+    // }
 
     // tape should jump over this function when playing
     vm->emitCode(op_func_def);

@@ -27,6 +27,8 @@ private:
     S64 requestParam = 0;
     U32 lineNumber = 0;
     // ------------------------------
+    std::unordered_map<std::string,U8> localVarsMap;
+    // ------------------------------
     bool ArrayConstructed = false;
     bool ArrayAssign = false;
     // ------------------------------

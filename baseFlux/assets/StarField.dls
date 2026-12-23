@@ -6,19 +6,19 @@
 #       : flux::DrawFPS
 
 
-caption = "StarField again with fields"
-
+caption = "StarField again. using update and batch render"
 WIDTH  = 800.0
 HEIGTH = 450.0
+
+const STAR_COUNT  = 4200
+const START_DIV   = 0.03125
+const SPEED       = 0.0025
 
 maxW = WIDTH / 2
 minW = maxW * -1
 maxH = HEIGTH / 2
 minH = maxH * -1
 
-STAR_COUNT  = 4200
-START_DIV   = 0.03125
-SPEED       = 0.001
 
 STAR_COLOR  = Color::new(200, 220, 220, 255)
 
@@ -26,16 +26,20 @@ STAR_COLOR  = Color::new(200, 220, 220, 255)
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
 OnSetup = function
     flux::EnableVSync   = false,
-    flux::Company       = "FluxCompany"
+    flux::Company       = "no company"
     flux::Caption       = caption
-    flux::Version       = "0.261208"
+    flux::Version       = "0.261222"
     flux::clearColor    = { 20, 20, 20, 255 }
 end
 
 
 InitStars = function
     forRange staridx STAR_COUNT
-        Points[staridx] =  Point3::new(math::random(minW,maxW),math::random(minH,maxH),math::randomf)
+        x = math::random(minW,maxW)
+        y = math::random(minH,maxH)
+        z = math::randomf
+        Points[staridx] =  Point3::new(x,y,z)
+        Rects[staridx] = Rect::new(x,y,z,z);
     end
 end
 
@@ -47,35 +51,35 @@ OnInit = function
 end
 # -----------------------------------------------------------------------------
 OnUpdate = function
-end
-# -----------------------------------------------------------------------------
-OnRender = function
-    flux::SetRenderDrawColor(200, 200, 220)
     forRange staridx STAR_COUNT
+        r = Rects[staridx];
         point = Points[staridx]
-        point.z = point.z - SPEED * flux::ft
+        point.z = point.z - SPEED //* flux::ft
 
         invZ = 1.0 / point.z
-        screenX = (WIDTH * 0.5) + (point.x * invZ)
-        screenY = (HEIGTH * 0.5) + (point.y * invZ)
+        r.x  = (WIDTH * 0.5) + (point.x * invZ)
+        r.y = (HEIGTH * 0.5) + (point.y * invZ)
 
-        if (point.z < 0.0) || (screenX < 0.0) \
-            || (screenX > WIDTH) || (screenY < 0.0)  \
-            || (screenY > HEIGTH)
+        if (point.z < 0.0) || (r.x  < 0.0) \
+            || (r.x  > WIDTH) || (r.y < 0.0)  \
+            || (r.y > HEIGTH)
 
             point.x = math::random(minW, maxW)
             point.y = math::random(minH, maxH)
             point.z = 1.0
 
-            screenX = WIDTH + point.x
-            screenY = HEIGTH + point.y
+            r.x  = WIDTH + point.x
+            r.y = HEIGTH + point.y
         end
 
-        radius = math::lerp( 2.0, 0.3, point.z)
-
-        flux::RenderFillRect(screenX, screenY, radius, radius)
+        r.w = math::lerp( 2.0, 0.3, point.z)
+        r.h = r.w
     end
+end
 
+OnRender = function
+    flux::SetRenderDrawColor(200, 200, 220);
+    flux::BatchRectFilled(Rects);
     flux::DrawFPS( 10, 30, 1 )
     flux::Text(10, 60, caption, 1.5)
 end

@@ -360,6 +360,11 @@ while `foo = function; return 1;; print foo` works fine.
 
 - <<< TAG 0.71 ------- 0.82 -->>
 
+- [X] registerField return this so it can be chained  
+- [X] added const for string and number Literals
+
+- [ ] add mapping for function readonly variables. `foo = function($a,$b) //a == 0, b == 1`
+
 ## maybe :
 
 - [ ] std::ranges::copy for local stack ? - but i does not count the variables.

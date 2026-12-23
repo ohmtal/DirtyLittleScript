@@ -264,6 +264,26 @@ namespace DLS::Flux {
             return true;
         }, "Draw Rects params ArrayOfRects ArrayOfColors ArrayofBoolFilled ");
         // ---------------------------------------------------------------------
+        FunctionMap::RegisterFunction("flux::BatchRectFilled", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            if (args.size() < 1) return false;
+            if (args[0].type != DLS::ValueType::Array) return false;
+
+            auto rects = vm.Variables.getArrayByMasterIndex((size_t)args[0].getFastLong());
+            size_t count = rects.size();
+
+            SDL_FRect sdlrect;
+            for (size_t i = 0; i < count; i++) {
+                if (isRect(rects[i])) [[likely]] {
+                    SDL_RenderFillRect(app.getRenderer() ,(static_cast<SDL_FRect*>(rects[i].getPointer())));
+                } else {
+                    if (!MapArrayFRect(rects[i], sdlrect)) return false;
+                    SDL_RenderFillRect(app.getRenderer() ,&sdlrect);
+                }
+
+            }
+            return true;
+        }, "Draw Filled Rects params: ArrayOfRects");
+        // ---------------------------------------------------------------------
         // ---------------------------------------------------------------------
         FunctionMap::RegisterFunction("debug::arraycount", [](VM& vm, ValueSpan args, Value& ret) -> bool {
             size_t assigned = 0;
