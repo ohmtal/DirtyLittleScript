@@ -44,6 +44,7 @@ namespace DLS{
         , Modulo
         , Dollar
         , LocalStackId
+        , LocalStackVar
         , Question
         , Colon
         , Not

@@ -1,7 +1,7 @@
 print "HELLO !"
 // -----------------------------------------------------------------------------
-testfn = function
-    print $0 $1 $2 $3 $4
+testfn = function($a,$b,$c,$d,$e)
+    print($a,$b,$c,$d,$e)
 end
 
 testfn()

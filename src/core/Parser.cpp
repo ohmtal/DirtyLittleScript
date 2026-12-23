@@ -66,8 +66,12 @@ bool Parser::parsePrimary() {
     switch (curType) {
         // ~~~~ LocalStackId ~~~~
         case TokenType::LocalStackId:
-            if (!parseLocalStackVar()) return false;
+            if (!parseLocalStackId()) return false;
         break;
+        // ~~~~ LocalStackVar ~~~~
+        case TokenType::LocalStackVar:
+            if (!parseLocalStackVar()) return false;
+            break;
         // ~~~~ Number ~~~~
         case TokenType::NumberLiteral: {
             if (!parseNumberLiteral()) return false;
@@ -395,6 +399,21 @@ bool Parser::emitScriptFunctionCall(const U32 registerIndex) {
 //  Read only!
 // -------------------------------------------------------------------------
 bool Parser::parseLocalStackVar() {
+    Token t = advance();
+    U8 id = 0;
+    auto it = localVarsMap.find(t.mValue);
+    if (it != localVarsMap.end()) {
+        id = it->second;
+    } else {
+        PrintParseError("Unknown local variable:",t.mValue);
+        return false;
+    }
+    vm->emitCode(op_load_local);
+    vm->emitTapeChunk((U32)id);
+    return true;
+
+}
+bool Parser::parseLocalStackId() {
     Token t = advance();
     std::string rawValue = t.mValue;
 
@@ -729,29 +748,30 @@ bool Parser::parseFn() {
     size_t rewind_POS = vm->tell();
     U32 savLineNumer = lineNumber;
 
-    // localVarsMap.clear();
-    // if (peek().mType == TokenType::LParen) {
-    //     advance();
-    //     U8 i = 0;
-    //     while (peek().mType != TokenType::RParen && peek().mType !=TokenType::EOFToken  ) {
-    //         if (peek().mType==TokenType::Dollar ) {
-    //             advance();
-    //             if (peek().mType==TokenType::Identifier) {
-    //                 localVarsMap.insert({peek().mValue,i});
-    //                 advance();
-    //                 i++;
-    //             } else {
-    //                 PrintParseError("Local variable Identifier expected.");
-    //                 return false;
-    //             }
-    //         }
-    //     }
-    //     if (peek().mType != TokenType::RParen) {
-    //         PrintParseError("Right Paren expected.");
-    //         return false;
-    //     }
-    //     advance();
-    // }
+    localVarsMap.clear();
+    if (peek().mType == TokenType::LParen) {
+        advance();
+        U8 i = 0;
+        while (peek().mType != TokenType::RParen && peek().mType !=TokenType::EOFToken  ) {
+            if (peek().mType==TokenType::LocalStackVar ) {
+                if (i > DLS_MAX_LOCALS) {
+                    PrintParseError("DLS_MAX_LOCALS overflow! wanted:",std::to_string(i),"max:", std::to_string( DLS_MAX_LOCALS));
+                    return false;
+                }
+                localVarsMap[peek().mValue] = i;
+                advance();
+                i++;
+            } else {
+                PrintParseError("Local variable Identifier expected.");
+                return false;
+            }
+        }
+        if (peek().mType != TokenType::RParen) {
+            PrintParseError("Right Paren expected.");
+            return false;
+        }
+        advance();
+    }
 
     // tape should jump over this function when playing
     vm->emitCode(op_func_def);
@@ -778,6 +798,8 @@ bool Parser::parseFn() {
             return false;
         }
     }
+    localVarsMap.clear(); //clear after use !
+
     requestParam = saveReq; // normalize again
     if (peek().mType != TokenType::End) {
         PrintParseError("Function missing end! started at line:", std::to_string(savLineNumer) );
@@ -792,7 +814,6 @@ bool Parser::parseFn() {
 
     // we supply function id
     if (requestParam <= 0) vm->emitCode( op_pop_stack );
-
     return true;
 }
 // -------------------------------------------------------------------------

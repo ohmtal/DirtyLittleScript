@@ -358,12 +358,12 @@ while `foo = function; return 1;; print foo` works fine.
 
 - git commit -a -m "0.71 completed"; git push; git tag -a 0.71 -m "version 0.71"; git push --tags
 
-- <<< TAG 0.71 ------- 0.82 -->>
+- <<< TAG 0.71 ------- 0.72 -->>
 
 - [X] registerField return this so it can be chained  
 - [X] added const for string and number Literals
 
-- [ ] add mapping for function readonly variables. `foo = function($a,$b) //a == 0, b == 1`
+- [X] add mapping for function readonly variables. `foo = function($a,$b) //a == 0, b == 1`
 
 ## maybe :
 

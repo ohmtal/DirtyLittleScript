@@ -104,7 +104,7 @@ namespace DLS {
     VariableStorage::VariableStorage(){
         mGlobalsRegister.reserve(65536);
         mFuncParameterStack.reserve(8);
-        mFuncParameterStack.push_back({}); // base stack for future use
+        mFuncParameterStack.push_back({});
     }
 
     U32 VariableStorage::saveLiteral(const Value& value) {
@@ -203,24 +203,21 @@ namespace DLS {
         // ---- peek
         auto PEEK_STACK = [&stack,&STK](U32 offset = 0) -> Value& {
             #ifdef DLS_DEBUG
-            assert((STK - offset) >= 0 && "PEEK_STACK underflow!!");
+            assert(STK > offset && "PEEK_STACK underflow!!");
             #endif
             return stack[STK - 1 - offset];
         };
-        // ---- peek
-        auto DROP_STACK = [&stack,&STK](U32 count) -> void {
+        // ---- drop
+        auto DROP_STACK = [&STK](U32 count) -> void {
             #ifdef DLS_DEBUG
-            assert((STK - count) >= 0 && "DROP_STACK underflow!");
+            assert(STK > count && "PEEK_STACK underflow!!");
             #endif
             STK -= count;
         };
         // ---- push
         auto PUSH_STACK = [&stack,&STK](const Value& val) -> void {
             #ifdef DLS_DEBUG
-            if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
-                PrintRuntimeError("STACK OVERFLOW!");
-                exit(1);
-            }
+            assert(STK < DLS_VM_STACKSIZE && "PUSH_STACK overflow!!");
             #endif
             stack[STK++] = val;
         };
@@ -228,10 +225,7 @@ namespace DLS {
         // ---- dup
         auto DUP_STACK= [&stack,&STK]() -> void {
             #ifdef DLS_DEBUG
-            if (STK >= DLS_VM_STACKSIZE) [[unlikely]] {
-                PrintRuntimeError("STACK OVERFLOW!");
-                exit(1);
-            }
+            assert(STK < DLS_VM_STACKSIZE && "DUP_STACK overflow!!");
             #endif
             stack[ STK  ] = stack[ STK - 1 ];
             STK++;

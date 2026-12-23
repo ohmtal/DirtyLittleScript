@@ -57,7 +57,8 @@ The Syntax is close to [DreiZehnScript](https://github.com/ohmtal/DreiZehnScript
 | `if true == false; print "Thats wrong!"; else print "OK"; end`  | if elif else |
 | Function |  |
 | `myFunc = function; print "Hello"; end; myFunc`  | lambda style sub function (*1)  |
-| `myFunc = function; print $0; end;`  | since version 0.71 i added read only parameters. $0..$n  |
+| `myFunc = function; print $0; end;`  | since version 0.71 i added read only parameters. $0..$15  |
+| `myFunc = function($a); print $a; end;`  | since version 0.72 the read only parameters can be named with dollar: $a,$b..  |
 | `myFunc("Hello")`  | The call then need paren with no space after the function variable name.  |
 | Array |  |
 | `arr[0]=10; arr[20]=100` | Numeric indexed Array auto initialized (*2)|

@@ -205,7 +205,7 @@ namespace DLS::Flux {
         fluxVM.Variables.saveGlobal(var_mod, DLS::Value(mod));
 
         const DLS::Value& funcVar = fluxVM.Variables.getGlobal(keyEventVarRegister);
-        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {})) return;
+        if (!fluxVM.PlaceTapeAtScriptFunction(funcVar, {DLS::Value(EventType),DLS::Value(key),DLS::Value(mod)})) return;
         fluxVM.run();
     }
 

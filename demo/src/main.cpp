@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
 
 // goto jump_to_end;
 
-// goto jump_to_test;
+goto jump_to_test;
 
     std::cout << "Value size check:" << sizeof(Value) << "\n";
     std::cout << "ValueType size check:" << sizeof(ValueType) << "\n";
@@ -412,6 +412,14 @@ mySrc = R"(
 Run(mySrc);
 
 jump_to_test:
+mySrc = R"(
+    myFun = function($a,$b)
+        print("testing a=",$a, "b=",$b)
+    end
+    myFun(20,30)
+)";
+Run(mySrc);
+
 jump_to_end:
 Tools::printf("");
 

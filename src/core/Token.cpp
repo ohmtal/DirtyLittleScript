@@ -77,6 +77,7 @@ namespace DLS{
 
             case TokenType::Dollar:         return "Dollar";
             case TokenType::LocalStackId:   return "LocalStackId";
+            case TokenType::LocalStackVar:   return "LocalStackVar";
             case TokenType::Question:       return "Question";
             case TokenType::Colon:          return "Colon";
             case TokenType::Not:            return "Not";

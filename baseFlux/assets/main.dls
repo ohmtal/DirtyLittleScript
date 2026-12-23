@@ -138,9 +138,9 @@ end
 
 # -----------------------------------------------------------------------------
 
-OnKey = function
-    if event::type == SDL_EVENT_KEY_DOWN
-       if event::key == SDLK_ESCAPE ; flux::Close();;
+OnKey = function($type,$key,$mod)
+    if $type == SDL_EVENT_KEY_DOWN
+       if ($key == SDLK_ESCAPE) flux::Close();;
     end
 end
 

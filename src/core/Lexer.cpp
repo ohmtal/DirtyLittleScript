@@ -149,6 +149,14 @@ namespace DLS {
                     }
                     tokens.push_back({TokenType::LocalStackId, num});
                     continue;
+                } else if (std::isalpha(peek())) {
+                    std::string id;
+                    while (std::isalnum(peek()))  {
+                          id += advance();
+                    }
+                    tokens.push_back({TokenType::LocalStackVar, id});
+                    continue;
+
                 } else {
                     // not used at the moment
                     tokens.push_back({TokenType::Dollar, "$"});

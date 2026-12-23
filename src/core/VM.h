@@ -380,13 +380,10 @@ namespace DLS {
             if (pc >= tape.size()) [[unlikely]] return false;
             return true;
         }
-
         // ------------------------------------------
         // Debug:
         // ------------------------------------------
-
         void dumpTape(size_t start = 0, size_t end = SIZE_MAX);
-
     };
     // =========================================================================
 

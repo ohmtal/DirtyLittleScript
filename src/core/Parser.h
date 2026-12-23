@@ -60,6 +60,7 @@ private:
     U32  lastGlobalRegister();
     bool emitScriptFunctionCall(const U32 registerIndex);
     void emitLoadGlobal(const U32 registerIndex);
+    bool parseLocalStackId();
     bool parseLocalStackVar();
     bool parseNumberLiteral();
     bool parseStringLiteral();
