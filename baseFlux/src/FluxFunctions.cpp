@@ -44,7 +44,27 @@ namespace DLS::Flux {
         return true;
     }
 
-    SubTypeTag TypeTexture = {1}; // fixme registry!
+    SubTypeTag TypeTexture = AllocSubType();
+    SubTypeTag TypeSound   = AllocSubType();
+
+    // bool playSound(WavData* data , float gain , bool loop );
+    // bool stopSound(WavData* data  );
+    // WavData* getSound(const std::string& fileName, bool noAutoLoad = false);
+    Value loadSound(const std::string& filename) {
+        BaseFlux::WavData* tex =  app.getSound(filename,false); // it have it's own gc!
+        if (!tex) return Value(0);
+        return Value(tex,TypeSound);
+    }
+    bool playSound(const Value& soundValue,float gain, bool loop) {
+        if (!soundValue.isPointerSubType(TypeSound)) return false;
+        return app.playSound(static_cast<BaseFlux::WavData*>(soundValue.getPointer()),gain,loop);
+    }
+    bool stopSound(const Value& soundValue) {
+        if (!soundValue.isPointerSubType(TypeSound)) return false;
+        return app.stopSound(static_cast<BaseFlux::WavData*>(soundValue.getPointer()));
+    }
+
+    //...........
     Value loadTexture(const std::string& filename) {
         SDL_Texture* tex =  app.getTexture(filename,false); // it have it's own gc!
         if (!tex) return Value(0);
@@ -52,7 +72,7 @@ namespace DLS::Flux {
     }
     // bool Main::renderTexture(SDL_Texture* texture, const SDL_FRect* srcrect, const SDL_FRect* dstrect) {
     bool renderTexture(const Value& texValue, const SDL_FRect* srcrect, const SDL_FRect* dstrect) {
-        if (!texValue.isPointerSubType(TypeTexture.id)) return false;
+        if (!texValue.isPointerSubType(TypeTexture)) return false;
         return app.renderTexture(static_cast<SDL_Texture*>(texValue.getPointer()),srcrect,dstrect);
     }
 
@@ -60,8 +80,12 @@ namespace DLS::Flux {
     // -------------------------------------------------------------------------
     void RegisterFluxFunctions() {
 
-        // ---------------------------------------------------------------------
          RegisterAutoFunction("Point3::print", &point3_print,std::make_tuple(),"Print a Point3");
+        // ---------------------------------------------------------------------
+         RegisterAutoFunction("Sound::new", &loadSound,{},"Load a Sound");
+         RegisterAutoFunction("Sound::play", &playSound,std::make_tuple(1.0,false),"play a Sound");
+         RegisterAutoFunction("Sound::stop", &stopSound,std::make_tuple(),"stop a Sound");
+        // ---------------------------------------------------------------------
          RegisterAutoFunction("Texture::new", &loadTexture,{},"Load a Texture");
          RegisterAutoFunction("Texture::draw", &renderTexture,{},"Render a Texture");
         // ---------------------------------------------------------------------

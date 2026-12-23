@@ -17,7 +17,6 @@
 namespace DLS {
 
 
-
     // ------------------------------------------
     // Value
     // ------------------------------------------
@@ -34,6 +33,10 @@ namespace DLS {
     //
     struct MarshallTag { U16 id; };
     struct SubTypeTag { U8 id; };
+
+    inline U8 gSubTypeIndex = 0;
+    inline SubTypeTag AllocSubType() { return SubTypeTag(++gSubTypeIndex);}
+
 
     struct alignas(16) Value {
         union {
@@ -104,9 +107,10 @@ namespace DLS {
         inline bool isLong() const{ return type == ValueType::Long; }
         inline bool isInt() const{ return type == ValueType::Long; }
         inline bool isPointer() const { return type == ValueType::Pointer; }
-        inline bool isPointerSubType(U8 val_subtype) const { return type == ValueType::Pointer && subType == val_subtype; }
+        inline bool isPointerSubType(SubTypeTag subtype) const { return type == ValueType::Pointer && subType == subtype.id; }
         inline bool isPointerMarshall(U16 marshall_id) const { return type == ValueType::Pointer && marshallId == marshall_id; }
-        inline bool isString() const{ return type == ValueType::String; }
+        inline bool isPointerMarshall(MarshallTag marshall) const { return type == ValueType::Pointer && marshallId == marshall.id; }
+       inline bool isString() const{ return type == ValueType::String; }
         inline bool isFunction() const{ return type == ValueType::Function; }
         inline bool isArray() const{ return type == ValueType::Array; }
         // ------------------

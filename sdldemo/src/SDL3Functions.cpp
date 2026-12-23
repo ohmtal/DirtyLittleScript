@@ -20,17 +20,16 @@ namespace DLS {
         SDL_Event_Object() { std::memset(&event, 0, sizeof(SDL_Event)); }
     };
 
-    enum  SDLObjectType : U8 {
-        Window,
-        Renderer,
-        Event,
-        NONE
-    };
+    SubTypeTag TypeWindow, TypeRenderer, TypeEvent;
 
 
     // =================================================================================
     void RegisterSDL3Functions() {
         static bool registered = false; if (registered) return; registered = true;
+
+        TypeWindow   = AllocSubType();
+        TypeRenderer = AllocSubType();
+        TypeEvent    = AllocSubType();
 
         using namespace FunctionMap;
         REGISTER_CONST(SDLK_0);
@@ -122,13 +121,13 @@ namespace DLS {
                 return false;
             }
 
-            ret = Value((void*)win,  SubTypeTag({SDLObjectType::Window}));
+            ret = Value((void*)win,  TypeWindow);
             return true;
         });
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC void SDLCALL SDL_DestroyWindow(SDL_Window *window);
         RegisterFunction("SDL_DestroyWindow", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Window )) {
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeWindow )) {
                 Tools::errorf("usage: SDL_DestroyWindow(SDL_Window *window)\n");
                 return false;
             }
@@ -144,7 +143,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC SDL_Renderer * SDLCALL SDL_CreateRenderer(SDL_Window *window, const char *name);
         RegisterFunction("SDL_CreateRenderer", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() < 1 || !args[0].isPointerSubType(SDLObjectType::Window )) {
+            if (args.size() < 1 || !args[0].isPointerSubType(TypeWindow )) {
                 Tools::errorf("usage: SDL_CreateRenderer(SDL_Window *window, const char *name)\n");
                 return false;
             }
@@ -160,14 +159,14 @@ namespace DLS {
                 Tools::errorf("SDL_CreateRenderer: Failed: %s\n", SDL_GetError());
                 return false;
             }
-            ret = Value((void*)rend,  SubTypeTag({SDLObjectType::Renderer}));
+            ret = Value((void*)rend,  TypeRenderer);
             // ret.subType = SDLObjectType::
             return true;
         });
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC void SDLCALL SDL_DestroyRenderer(SDL_Renderer *renderer);
         RegisterFunction("SDL_DestroyRenderer", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_DestroyRenderer(Renderer)\n");
                 return false;
             }
@@ -187,7 +186,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_SetRenderDrawColor(SDL_Renderer *renderer, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
         RegisterFunction("SDL_SetRenderDrawColor", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() < 4 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() < 4 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_SetRenderDrawColor(SDL_Renderer *renderer, r, g, b, a)\n");
                 return false;
             }
@@ -208,7 +207,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_RenderClear(SDL_Renderer *renderer);
         RegisterFunction("SDL_RenderClear", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Renderer )) return false;
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeRenderer )) return false;
             SDL_Renderer* rendObj = static_cast<SDL_Renderer*>(args[0].getPointer());
             if (!rendObj ) return false;
 
@@ -219,7 +218,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_RenderPresent(SDL_Renderer *renderer);
         RegisterFunction("SDL_RenderPresent", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Renderer )) return false;
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeRenderer )) return false;
             SDL_Renderer* rendObj = static_cast<SDL_Renderer*>(args[0].getPointer());
             if (!rendObj) return false;
 
@@ -229,7 +228,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_RenderDebugText(SDL_Renderer *renderer, float x, float y, const char *str);
         RegisterFunction("SDL_RenderDebugText", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 4 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() != 4 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_RenderDebugText(SDL_Renderer *renderer, float x, float y, const char *str)\n");
                 return false;
             }
@@ -246,7 +245,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_SetRenderScale(SDL_Renderer *renderer, float scaleX, float scaleY);
         RegisterFunction("SDL_SetRenderScale", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 3 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() != 3 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_SetRenderScale(SDL_Renderer *renderer, float scaleX, float scaleY)\n");
                 return false;
             }
@@ -262,7 +261,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_RenderFillRect(SDL_Renderer *renderer, const SDL_FRect *rect);
         RegisterFunction("SDL_RenderFillRect", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 5 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() != 5 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_RenderFillRect(SDL_Renderer *renderer, float x, float y, float w, float h)\n");
                 return false;
             }
@@ -281,7 +280,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_RenderRect(SDL_Renderer *renderer, const SDL_FRect *rect);
         RegisterFunction("SDL_RenderRect", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 5 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() != 5 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_RenderRect(SDL_Renderer *renderer, float x, float y, float w, float h)\n");
                 return false;
             }
@@ -300,7 +299,7 @@ namespace DLS {
         // ---------------------------------------------------------------------
         // extern SDL_DECLSPEC bool SDLCALL SDL_RenderLine(SDL_Renderer *renderer, float x1, float y1, float x2, float y2);
         RegisterFunction("SDL_RenderLine", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 5 || !args[0].isPointerSubType(SDLObjectType::Renderer )) {
+            if (args.size() != 5 || !args[0].isPointerSubType(TypeRenderer )) {
                 Tools::errorf("usage: SDL_RenderLine(SDL_Renderer *renderer, float x1, float y1, float x2, float y2)\n");
                 return false;
             }
@@ -342,12 +341,12 @@ namespace DLS {
         // used by SDL_PollEvent
         RegisterFunction("SDL_CreateEvent", [](VM&,ValueSpan args, Value& ret) -> bool {
             SDL_Event_Object* obj = new SDL_Event_Object();
-            ret = Value((void*)obj, SubTypeTag({SDLObjectType::Event}));
+            ret = Value((void*)obj, TypeEvent);
 
             return true;
         });
         RegisterFunction("SDL_DestroyEvent", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Event )) {
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeEvent )) {
                 Tools::errorf("usage: SDL_DestroyEvent(Event *event)\n");
                 return false;
             }
@@ -362,7 +361,7 @@ namespace DLS {
         });
         // extern SDL_DECLSPEC bool SDLCALL SDL_PollEvent(SDL_Event *event);
         RegisterFunction("SDL_PollEvent", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Event )) {
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeEvent )) {
                 Tools::errorf("usage: SDL_PollEvent(SDL_Event event)\n");
                 return false;
             }
@@ -377,7 +376,7 @@ namespace DLS {
 
         // NOTE Toolfunction for Event Type
         RegisterFunction("SDL_GetEventType", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Event )) return false;
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeEvent )) return false;
             SDL_Event_Object* evObj = static_cast<SDL_Event_Object*>(args[0].getPointer());
             if (!evObj) return false;
 
@@ -388,7 +387,7 @@ namespace DLS {
         // NOTE SDLK_ESCAPE = 27 SDLK_SPACE = 32 SDL_EVENT_QUIT = 0x100 (Dezimal: 256)
         // Tool Function for IsKeyDownEvent
         RegisterFunction("SDL_IsKeyDownEvent", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Event )) return false;
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeEvent )) return false;
             SDL_Event_Object* evObj = static_cast<SDL_Event_Object*>(args[0].getPointer());
             if (!evObj) return false;
 
@@ -398,7 +397,7 @@ namespace DLS {
 
         // Tools Function for Key Event
         RegisterFunction("SDL_GetEventKey", [](VM&,ValueSpan args, Value& ret) -> bool {
-            if (args.size() != 1 || !args[0].isPointerSubType(SDLObjectType::Event )) return false;
+            if (args.size() != 1 || !args[0].isPointerSubType(TypeEvent )) return false;
             SDL_Event_Object* evObj = static_cast<SDL_Event_Object*>(args[0].getPointer());
             if (!evObj) return false;
 
