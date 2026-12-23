@@ -83,6 +83,9 @@ end
 # -----------------------------------------------------------------------------
 OnInit = function
     print("-------- DLS Flux Main --------")
+    logoTex = Texture::new("logo.png");
+    logoSize = Rect::new(0,0,32,32);
+    logoRect = Rect::new(WIDTH - 70,22,64,64);
 
     flux::size(WIDTH, HEIGTH, WIDTH, HEIGTH)
     InitRects()
@@ -134,6 +137,8 @@ OnRender = function
     flux::DrawLine({10 55}, {WIDTH - 10 55}, COLOR::CYAN)
     flux::Text(10, 60, caption, 4)
     flux::Text(10, 100, str::format("bytebeat test: %u %.4f", beat::t, beat::value), 1.4)
+
+    Texture::draw( logoTex,  logoSize,logoRect);
 end
 
 # -----------------------------------------------------------------------------

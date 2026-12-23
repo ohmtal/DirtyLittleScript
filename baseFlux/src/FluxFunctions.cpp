@@ -44,6 +44,17 @@ namespace DLS::Flux {
         return true;
     }
 
+    SubTypeTag TypeTexture = {1}; // fixme registry!
+    Value loadTexture(const std::string& filename) {
+        SDL_Texture* tex =  app.getTexture(filename,false); // it have it's own gc!
+        if (!tex) return Value(0);
+        return Value(tex,TypeTexture);
+    }
+    // bool Main::renderTexture(SDL_Texture* texture, const SDL_FRect* srcrect, const SDL_FRect* dstrect) {
+    bool renderTexture(const Value& texValue, const SDL_FRect* srcrect, const SDL_FRect* dstrect) {
+        if (!texValue.isPointerSubType(TypeTexture.id)) return false;
+        return app.renderTexture(static_cast<SDL_Texture*>(texValue.getPointer()),srcrect,dstrect);
+    }
 
 
     // -------------------------------------------------------------------------
@@ -51,6 +62,8 @@ namespace DLS::Flux {
 
         // ---------------------------------------------------------------------
          RegisterAutoFunction("Point3::print", &point3_print,std::make_tuple(),"Print a Point3");
+         RegisterAutoFunction("Texture::new", &loadTexture,{},"Load a Texture");
+         RegisterAutoFunction("Texture::draw", &renderTexture,{},"Render a Texture");
         // ---------------------------------------------------------------------
 
         FunctionMap::RegisterFunction("flux::var", [](VM& vm, ValueSpan args, Value& ret) -> bool {

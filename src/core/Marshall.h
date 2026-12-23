@@ -50,6 +50,8 @@ namespace DLS::Marshall {
                 m_ptr->store(src.getInt(), std::memory_order_relaxed);
             } else if constexpr (std::is_same_v<InnerType, bool>) {
                 m_ptr->store(src.getBool(), std::memory_order_relaxed);
+            }  else if constexpr (std::is_same_v<MemberType, Value>) {
+                 m_ptr->store(src, std::memory_order_relaxed);
             }
 
         } else if constexpr (std::is_same_v<MemberType, double>) {
@@ -82,6 +84,8 @@ namespace DLS::Marshall {
             } else {
                 *m_ptr = StringTable::get(StringTable::insert(src.toString()));
             }
+        } else if constexpr (std::is_same_v<MemberType, Value>) {
+            *m_ptr  = src;
         }
     };
 
@@ -115,7 +119,10 @@ namespace DLS::Marshall {
             dest = Value(*m_ptr);
         } else if constexpr (std::is_same_v<MemberType, const char *>) {
             dest = (*m_ptr) ? Value(std::string(*m_ptr)) : Value(std::string(""));
+        } else if constexpr (std::is_same_v<MemberType, Value>) {
+            dest = *m_ptr;
         }
+
     };
 
 
