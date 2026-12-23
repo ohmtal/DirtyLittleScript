@@ -189,47 +189,97 @@ namespace DLS {
         // ------------------------------------------
         // Stack functions
         // ------------------------------------------
-        U32 STK = 0;
+        // U32 STK = 0;
         // ValueVector stack(DLS_VM_STACKSIZE);
         Value stack[DLS_VM_STACKSIZE];
+
+        Value* pStack = stack;
+
+        auto STACK_COUNT = [&stack, &pStack]() -> U32 {
+            return static_cast<U32>(pStack - stack);
+        };
+
         // ---- pop
-        auto POP_STACK = [&stack,&STK]() -> const Value& {
+        auto POP_STACK = [&stack, &pStack]() -> const Value& {
             #ifdef DLS_DEBUG
-            assert(STK > 0 && "POP_STACK but stack empty!");
+            assert(pStack > stack && "POP_STACK but stack empty!");
             #endif
-            return stack[--STK];
+            return *--pStack;
         };
 
         // ---- peek
-        auto PEEK_STACK = [&stack,&STK](U32 offset = 0) -> Value& {
+        auto PEEK_STACK = [&stack, &pStack](U32 offset = 0) -> Value& {
             #ifdef DLS_DEBUG
-            assert(STK > offset && "PEEK_STACK underflow!!");
+            assert((pStack - stack) > offset && "PEEK_STACK underflow!!");
             #endif
-            return stack[STK - 1 - offset];
+            return pStack[-1 - static_cast<ptrdiff_t>(offset)];
         };
+
         // ---- drop
-        auto DROP_STACK = [&STK](U32 count) -> void {
+        auto DROP_STACK = [&stack, &pStack](U32 count) -> void {
             #ifdef DLS_DEBUG
-            assert(STK > count && "PEEK_STACK underflow!!");
+            assert((pStack - stack) >= count && "DROP_STACK underflow!!");
             #endif
-            STK -= count;
+            pStack -= count;
         };
+
         // ---- push
-        auto PUSH_STACK = [&stack,&STK](const Value& val) -> void {
+        auto PUSH_STACK = [&stack, &pStack](const Value& val) -> void {
             #ifdef DLS_DEBUG
-            assert(STK < DLS_VM_STACKSIZE && "PUSH_STACK overflow!!");
+            assert((pStack - stack) < DLS_VM_STACKSIZE && "PUSH_STACK overflow!!");
             #endif
-            stack[STK++] = val;
+            *pStack++ = val;
         };
 
         // ---- dup
-        auto DUP_STACK= [&stack,&STK]() -> void {
+        auto DUP_STACK = [&stack, &pStack]() -> void {
             #ifdef DLS_DEBUG
-            assert(STK < DLS_VM_STACKSIZE && "DUP_STACK overflow!!");
+            assert(pStack > stack && "DUP_STACK underflow!!");
+            assert((pStack - stack) < DLS_VM_STACKSIZE && "DUP_STACK overflow!!");
             #endif
-            stack[ STK  ] = stack[ STK - 1 ];
-            STK++;
+            *pStack = pStack[-1];
+            pStack++;
         };
+
+
+        // // ---- pop
+        // auto POP_STACK = [&stack,&STK]() -> const Value& {
+        //     #ifdef DLS_DEBUG
+        //     assert(STK > 0 && "POP_STACK but stack empty!");
+        //     #endif
+        //     return stack[--STK];
+        // };
+        //
+        // // ---- peek
+        // auto PEEK_STACK = [&stack,&STK](U32 offset = 0) -> Value& {
+        //     #ifdef DLS_DEBUG
+        //     assert(STK > offset && "PEEK_STACK underflow!!");
+        //     #endif
+        //     return stack[STK - 1 - offset];
+        // };
+        // // ---- drop
+        // auto DROP_STACK = [&STK](U32 count) -> void {
+        //     #ifdef DLS_DEBUG
+        //     assert(STK > count && "PEEK_STACK underflow!!");
+        //     #endif
+        //     STK -= count;
+        // };
+        // // ---- push
+        // auto PUSH_STACK = [&stack,&STK](const Value& val) -> void {
+        //     #ifdef DLS_DEBUG
+        //     assert(STK < DLS_VM_STACKSIZE && "PUSH_STACK overflow!!");
+        //     #endif
+        //     stack[STK++] = val;
+        // };
+        //
+        // // ---- dup
+        // auto DUP_STACK= [&stack,&STK]() -> void {
+        //     #ifdef DLS_DEBUG
+        //     assert(STK < DLS_VM_STACKSIZE && "DUP_STACK overflow!!");
+        //     #endif
+        //     stack[ STK  ] = stack[ STK - 1 ];
+        //     STK++;
+        // };
 
     #define COMPUTED_GOTO // default on!
     #if defined(COMPUTED_GOTO) && (defined(__GNUC__) || defined(__clang__))
@@ -263,8 +313,11 @@ namespace DLS {
         // Exit (last for jump offsets)
         // ------------------------------------------
         TARGET(op_exit) {
-            if ( STK > 0) {
-                return stack[STK - 1];
+            // if ( STK > 0) {
+            //     return stack[STK - 1];
+            // }
+            if (pStack > stack ) {
+                return PEEK_STACK(0);
             }
             return Value(0);
 
@@ -940,7 +993,7 @@ namespace DLS {
 
             if ( iter.l >= limit.l ) [[unlikely]] {
                 pc  += 2; // move the tape over varIndex and bodyStartTarget
-                STK -= 2; // 2 times pop stack
+                DROP_STACK(2); //STK -= 2; // 2 times pop stack
                 DISPATCH();
             }
             Value& globVar = Variables.getGlobalRef(static_cast<size_t>(varIndex)) ;
@@ -994,18 +1047,24 @@ namespace DLS {
 
             if (Variables.mReturnStack.size() == 0) {
                 pc = tape.size() - 1;
-                if ( STK > 0) {
-                    return stack[STK - 1];
+                // if ( STK > 0) {
+                //     return stack[STK - 1];
+                // }
+                if (pStack > stack ) {
+                    return PEEK_STACK(0);
                 }
                 return Value(0);
             }
             pc = Variables.mReturnStack.back();
             Variables.mReturnStack.pop_back();
 
-
-            if (STK == 0 ) {
+            // if (STK == 0 ) {
+            //     PUSH_STACK(Value(0));
+            // }
+            if (pStack == stack) {
                 PUSH_STACK(Value(0));
             }
+
 
             DISPATCH();
         }
