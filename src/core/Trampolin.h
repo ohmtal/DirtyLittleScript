@@ -274,6 +274,19 @@ void RegisterAutoFunction(
     }, usage.data());
 }
 
+//------------------------------------------------------------------------------
+// Constants
+//------------------------------------------------------------------------------
+template<typename T>
+inline U32 RegisterAutoConstant(std::string_view name, const T& value) {
+    using Decayed = std::decay_t<T>;
+    using CleanType = std::conditional_t<std::is_same_v<Decayed, char*>, const char*, Decayed>;
+
+    std::string nameStr(name);
+    Value scriptVal = ValueConverter<CleanType>::toValue(value);
+    return FunctionMap::RegisterConstants(nameStr, scriptVal);
+}
+
 } //namespace DLS
 
 // =============================================================================

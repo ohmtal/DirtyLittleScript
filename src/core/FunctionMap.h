@@ -83,11 +83,12 @@ namespace DLS::FunctionMap {
         RegisteredConstants[symId] = value;
     }
 
-    inline void RegisterConstants(const std::string& name, const Value& value) {
+    inline U32 RegisterConstants(const std::string& name, const Value& value) {
         U32 symId = SymbolTable::insert( name );
         RegisterConstants(symId, value);
 
         RegisteredConstants[symId] = value;
+        return symId;
     }
 
     #define REGISTER_CONST(constName) RegisterConstants(#constName, Value(constName))

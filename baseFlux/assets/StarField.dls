@@ -1,5 +1,5 @@
-# ~~~ Baseflux using Marshalling ~~~
-# Events: OnRender, OnKey and OnMouse
+# ~~~ Baseflux DLS ~~~
+# Events: OnInit, OnLeave,OnUpdate,OnRender, OnKey and OnMouse
 # Vars  : event::mx, event::my, event::type, event::key, event::mod, event::button
 #       : flux::ft
 # func  : flux::size, flux::maxfps, flux::Close, flux::Text, flux::DrawRect,
@@ -77,7 +77,7 @@ OnUpdate = function
             r.y = HEIGTH + point.y
         end
 
-        r.w = math::lerp( 3.0, 0.3, point.z)
+        r.w = math::lerp( 2.0, 0.3, point.z)
         r.h = r.w
     end
 end

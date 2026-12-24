@@ -13,6 +13,7 @@ set(PROJECT_SRC
     src/FluxFunctions.cpp
     src/SDLTypes.h
     src/SDLTypes.cpp
+    src/SDL3Consts.cpp
     src/Settings.cpp
 )
 # -----------------------------------------------------------------------------
