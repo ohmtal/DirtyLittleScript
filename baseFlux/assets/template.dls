@@ -11,7 +11,7 @@ WIDTH  = 800.0
 HEIGTH = 450.0
 
 # ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
-OnSetup = function
+OnSetup = function()
     flux::EnableVSync = false,
     flux::Company = "FluxCompany"
     flux::Caption = "The flux is here"
@@ -20,30 +20,33 @@ OnSetup = function
 end
 
 
-OnInit = function
+OnInit = function()
     # setup a scalable screen
     flux::size(WIDTH, HEIGTH, WIDTH, HEIGTH)
 end
 
-# -----------------------------------------------------------------------------
-
-OnUpdate = function
+OnLeave = function()
 end
 
-OnRender = function
+# -----------------------------------------------------------------------------
+
+OnUpdate = function()
+end
+
+OnRender = function()
     flux::DrawFPS( 10, 30, 2);
     flux::Text( 10, 60, caption, 4)
 end
 
 # -----------------------------------------------------------------------------
 
-OnKey = function
+OnKey = function()
     if event::type == SDL_EVENT_KEY_DOWN
        if event::key == SDLK_ESCAPE ; flux::Close;;
     end
 end
 
-OnMouse = function
+OnMouse = function()
     if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
         print( "button", event::button, "down")
     end

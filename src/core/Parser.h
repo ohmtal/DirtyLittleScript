@@ -27,7 +27,7 @@ private:
     S64 requestParam = 0;
     U32 lineNumber = 0;
     // ------------------------------
-    std::unordered_map<std::string,U8> localVarsMap;
+    std::vector<std::unordered_map<std::string,U8>> localVarsMap;
     // ------------------------------
     bool ArrayConstructed = false;
     bool ArrayAssign = false;
@@ -43,6 +43,10 @@ private:
     }
     Token peekPrev() { if (mPos > 1) return mTokens[mPos-1]; else return Token(TokenType::NoToken); }
     Token advance() { if (mPos + 1 < mTokens.size()) return mTokens[mPos++]; else return Token(TokenType::EOFToken);}
+
+    // bool checkCommaContinue();
+    bool checkSpacelessParenStart();
+    bool checkSpacelessParenEndError(const bool hadStart);
 
     int  getPrecedence(TokenType type);
     bool parseStatements();
@@ -67,6 +71,7 @@ private:
     bool parseParen();
     bool parseIdentifier();
     bool parseConst();
+    bool parseInclude();
     bool parseFn();
     bool parseCurly();
 
@@ -80,7 +85,7 @@ private:
     , const std::string& p1 = "",const std::string& p2 = "",const std::string& p3 = "");
 public:
     Parser(TokenVector t, VM* vm) : mTokens(std::move(t)), vm(vm) { }
-    bool parse();
+    bool parse(bool isInclude = false);
 
 };
 } //namespace

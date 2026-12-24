@@ -45,7 +45,7 @@ namespace DLS {
     void Init( );
 
     // compile the code
-    bool Compile(VM& vm, const std::string& code);
+    bool Compile(VM& vm, const std::string& code, bool isInclude = false);
     // run with vm and return Value
     const Value Run(VM& vm, bool doRewind );
 } // namespace DLS

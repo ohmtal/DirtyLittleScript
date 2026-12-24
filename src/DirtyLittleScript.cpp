@@ -25,7 +25,7 @@ namespace DLS {
     // -------------------------------------------------------------------------
     // Compile a Script
     // -------------------------------------------------------------------------
-    bool Compile(VM& vm, const std::string& code) {
+    bool Compile(VM& vm, const std::string& code, bool isInclude) {
         Lexer lex(code);
         TokenVector token = lex.tokenize();
         if (DEBUG_TOKEN) {
@@ -35,7 +35,7 @@ namespace DLS {
         }
 
         Parser parser(token,&vm);
-        if (!parser.parse() ) {
+        if (!parser.parse(isInclude) ) {
             return false;
         }
         if (vm.tape.size() == 0) return false;
@@ -222,6 +222,14 @@ namespace DLS {
             return true;
         }, "dump(print) the current tape.");
 
+        RegisterFunction("isDebugBuild", [](VM& vm, ValueSpan args, Value& ret) -> bool {
+            #ifdef DLS_DEBUG
+                ret = Value(true);
+            #else
+                ret = Value(false);
+            #endif
+            return true;
+        }, "");
         // ---------------------------------------------------------------------
         // core::
         // ---------------------------------------------------------------------

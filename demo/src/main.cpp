@@ -143,7 +143,7 @@ goto jump_to_test;
     std::cout << mySrc << "  =  " << Run(mySrc).toString() << "\n";
 
     std::cout << "---- nested func call and reverse POP_STACK and request params ----\n";
-    // mySrc = R"( print (math::randomf) (math::rand);)"; Run(mySrc);
+    mySrc = R"( print (math::randomf) (math::rand);)"; Run(mySrc);
     mySrc = R"( print "Hello" "World" 47.11 815 )";
     Tools::printf("%s :: RESULT=%s\n", mySrc.c_str(),Run(mySrc).toString().c_str());
     mySrc = R"( print math::randomf, math::rand;)";
@@ -414,11 +414,14 @@ Run(mySrc);
 jump_to_test:
 mySrc = R"(
     myFun = function($a,$b)
+        mySubFunc = function(); print "subby";;
         print("testing a=",$a, "b=",$b)
+        mySubFunc()
     end
     myFun(20,30)
 )";
 Run(mySrc);
+
 
 jump_to_end:
 Tools::printf("");

@@ -18,6 +18,7 @@ namespace DLS{
             case TokenType::StringLiteral: return "StringLiteral";
             case TokenType::LParen:        return "LParen (";
             case TokenType::RParen:        return "RParen )";
+            // case TokenType::Comma:         return "Comma ,";
             case TokenType::LSquare:        return "LSquare [";
             case TokenType::RSquare:        return "RSquare ]";
             case TokenType::LCurly:        return "LCurly {";
@@ -84,6 +85,7 @@ namespace DLS{
             case TokenType::Tilde:          return "Tilde";
 
             case TokenType::Const:          return "Const";
+            case TokenType::Include:        return "Include";
 
             case TokenType::Semicolon:      return "Semicolon";
             case TokenType::EOLToken:       return "EOLToken";

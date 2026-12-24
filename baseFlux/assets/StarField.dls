@@ -10,9 +10,14 @@ caption = "StarField again. using update and batch render"
 WIDTH  = 800.0
 HEIGTH = 450.0
 
-const STAR_COUNT  = 4200
+if isDebugBuild()
+    STAR_COUNT  = 420
+else
+    STAR_COUNT  = 4200
+end
+
+SPEED       = 0.0025
 const START_DIV   = 0.03125
-const SPEED       = 0.0025
 
 maxW = WIDTH / 2
 minW = maxW * -1
@@ -72,7 +77,7 @@ OnUpdate = function
             r.y = HEIGTH + point.y
         end
 
-        r.w = math::lerp( 2.0, 0.3, point.z)
+        r.w = math::lerp( 3.0, 0.3, point.z)
         r.h = r.w
     end
 end
@@ -94,5 +99,12 @@ end
 OnMouse = function
     if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
         print("button", event::button, "down")
+    elif event::type == SDL_EVENT_MOUSE_WHEEL
+        SPEED += event::wheely * 0.001
+        if (SPEED < 0.0001) SPEED = 0.0001
+        elif (SPEED > 0.05) SPEED = 0.05;;
+
+        print("wheel",event::wheelx,event::wheely,"SPEED:",SPEED)
     end
+
 end

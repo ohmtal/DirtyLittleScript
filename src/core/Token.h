@@ -18,6 +18,7 @@ namespace DLS{
         , StringLiteral
         , LParen
         , RParen
+        // , Comma
         , LSquare, RSquare
         , LCurly, RCurly
         , Dot
@@ -50,6 +51,7 @@ namespace DLS{
         , Not
         , Tilde
         , Const
+        , Include
         , NoToken // for peekPrev pos < 1
         , EOLToken
         , EOFToken

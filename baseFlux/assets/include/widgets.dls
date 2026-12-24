@@ -1,0 +1,105 @@
+// -----------------------------------------------------------------------------
+// some small widgets
+// NOTE: require: Widgets::OnMouse called
+// - bitEditor
+// - floatEditor
+// - ButtonEditor
+// -----------------------------------------------------------------------------
+mouseDown = false;
+Widgets::OnMouse = function()
+    if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
+        mouseDown = true
+    elif event::type == SDL_EVENT_MOUSE_BUTTON_UP
+        mouseDown = false
+    end
+end
+# -----------------------------------------------------------------------------
+Widgets::isClicked = function($x,$y,$w,$h)
+    if (mouseDown == 0) return 0;;
+
+    if ( event::mx > $x  \
+        && event::mx < $x + $w  \
+        && event::my > $y  \
+        && event::my < $y + $h  \
+    )
+        mouseDown = false
+        return 1
+    end
+    return 0
+end
+# -----------------------------------------------------------------------------
+bitEditorX    = 100
+bitEditorY    = 200
+bitBlockSize  = 20
+
+bitOnColor    = {220 20 20 255}
+bitOffColor   = { 30 30 30 255}
+
+Widgets::bitEditor = function($x,$y,$value,$caption,$bits) #  x,y,Value,Caption,[bits]
+    _value_ = $value
+    flux::Text $x $y $caption 2
+    _bitBlock_ = {$x + 50, $y, bitBlockSize, bitBlockSize}
+
+    if ($bits) bits = $bits
+    else bits = 8
+    ;;
+
+    forRange i bits
+        if (mouseDown && Widgets::isClicked(_bitBlock_[0],_bitBlock_[1],bitBlockSize,bitBlockSize))
+            return _value_ ^ (1 << i);
+        end
+        if (_value_ & (1 << i))
+            flux::DrawRect _bitBlock_ bitOnColor 1
+        else
+            flux::DrawRect _bitBlock_ bitOffColor 1
+        end
+        _bitBlock_[0] = _bitBlock_[0] + 5 + bitBlockSize
+    end
+    flux::Text _bitBlock_[0] _bitBlock_[1] (str::format "%02x (%u)" _value_ _value_) 1.5
+    return -1
+end
+
+floatBlockW = 8
+floatBlockH = 15
+Widgets::floatEditor = function($x,$y,$value,$caption) #  x,y,Value,Caption
+    _value_ = $value
+    if (_value_) < 0.0
+        _value_ = 0.0
+    elif (_value_) > 1.0
+        _value_ = 1.0
+    end
+    flux::Text $x $y $caption 1.5
+    _block_ = {$x + 50, $y, floatBlockW, floatBlockH}
+    blips = 20
+    blipsOn = int::cast(_value_ * blips)
+    forRange i blips
+        if (mouseDown && Widgets::isClicked(_block_[0],_block_[1],floatBlockW,floatBlockH))
+            return (i + 1) / blips
+        end
+        if (i < blipsOn)
+            flux::DrawRect _block_ bitOnColor 1
+        else
+            flux::DrawRect _block_ bitOffColor 1
+        end
+        _block_[0] = _block_[0] + 1 + floatBlockW
+    end
+    flux::Text _block_[0] _block_[1] (str::format "%.2f" _value_ _value_) 1.5
+    return -1
+end
+# -----------------------------------------------------------------------------
+buttonColor = {60,60,80,255}
+buttonColorOuter = {200,200,200,255}
+Widgets::Button = function($x,$y,$w,$h,$caption, $opColor) # x,y,w,h,caption
+    if ($opColor) bColor = $opColor
+    else bColor = buttonColor;;
+    _rect_ = {$x, $y, $w, $h}
+    _rect_outer_ = {$x - 1, $y - 1, $w + 2, $h + 2}
+    flux::DrawRect(_rect_outer_, buttonColorOuter, 0)
+    flux::DrawRect(_rect_, bColor, 1)
+    flux::Text( ($x + 5), ($y + 5 ), $caption, 2)
+
+    if (Widgets::isClicked($x, $y, $w, $h))
+        return 1
+    end
+    return 0
+end

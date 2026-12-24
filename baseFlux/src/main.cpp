@@ -304,8 +304,8 @@ int main(int argc, char* argv[]) {
         .Company = "BaseFlux",
         .Caption = "DLS::Flux",
         .Version = "0.261114.01",
-        .SoundPathAppend = "sound/",
-        .TexturePathAppend = "texture/"
+        .SoundPathAppend = "",
+        .TexturePathAppend = ""
     };
 
     DLS::Flux::Init(argc, argv);

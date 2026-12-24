@@ -398,7 +398,8 @@ namespace DLS {
     X(op_clear_temp_arrays, 0, "clear temp arrays") \
     X(op_load_global,    1, "load a global variable") \
     X(op_save_global,    1, "save a global variable") \
-    X(op_load_local,     1, "load a read only local stack parameter") \
+    X(op_load_local,     1, "load a local stack parameter") \
+    X(op_save_local,     1, "save a local stack parameter") \
     X(op_script_func,    2, "script function with paren") \
     X(op_load_array,     2, "load a array") \
     X(op_save_array,     2, "save a array") \

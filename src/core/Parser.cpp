@@ -24,6 +24,32 @@ void Parser::PrintParseInfo(const std::string& message
     Tools::infof("[Parser-INFO LINE:%d]: %s %s %s %s\n",lineNumber, message.c_str(),p1.c_str(),p2.c_str(),p3.c_str());
 }
 // -------------------------------------------------------------------------
+// bool Parser::checkCommaContinue() {
+//     if (peek().mType == TokenType::Comma) {
+//         advance();
+//         return true;
+//     }
+//     return false;
+// }
+bool Parser::checkSpacelessParenStart() {
+    if (peek().mType == TokenType::LParen && !peek().mLeadingSpace) {
+        advance();
+        return true;
+    }
+    return false;
+}
+bool Parser::checkSpacelessParenEndError(const bool hadStart)  {
+    if (hadStart) {
+        if (peek().mType == TokenType::RParen) {
+            advance();
+            return false;
+        } else {
+            return true;
+        }
+    }
+    return false;
+}
+// -------------------------------------------------------------------------
 int Parser::getPrecedence(TokenType type){
     if (isInlineMathType(type)) return 100;
 
@@ -108,6 +134,8 @@ bool Parser::parsePrimary() {
         break;
         // ~~~~ Const ~~~~
         case TokenType::Const: if (!parseConst()) return false; break;
+        // ~~~~ Include ~~~~
+        case TokenType::Include: if (!parseInclude()) return false; break;
         // ~~~~ Functions ~~~~
         case TokenType::Fn: if (!parseFn()) return false; break;
 
@@ -278,6 +306,7 @@ bool Parser::getArg(const std::string& Where, bool optional ) {
     requestParam++;
     if (!parseMath(0)) return false;
     requestParam--;
+    // checkCommaContinue();
     if (tell() == curPos) {
         if (!optional) PrintParseError("Value expected at:", Where);
         return false;
@@ -368,7 +397,7 @@ void Parser::emitLoadGlobal(const U32 registerIndex) {
 }
 
 bool Parser::emitScriptFunctionCall(const U32 registerIndex) {
-    advance(); // (
+    //already done  advance(); // (
     U32 argCount = 0;
     ArrayConstructed = false;
     ArrayAssign = true;
@@ -401,8 +430,8 @@ bool Parser::emitScriptFunctionCall(const U32 registerIndex) {
 bool Parser::parseLocalStackVar() {
     Token t = advance();
     U8 id = 0;
-    auto it = localVarsMap.find(t.mValue);
-    if (it != localVarsMap.end()) {
+    auto it = localVarsMap.back().find(t.mValue);
+    if (it != localVarsMap.back().end()) {
         id = it->second;
     } else {
         PrintParseError("Unknown local variable:",t.mValue);
@@ -535,6 +564,25 @@ bool Parser::parseConst() {
     return true;
 }
 // -------------------------------------------------------------------------
+//  Primary sub: Include
+// -------------------------------------------------------------------------
+extern std::string loadScript(const std::string& scriptPath);
+extern bool Compile(VM& vm, const std::string& code, bool isInclude);
+bool Parser::parseInclude() {
+    advance(); // include
+    if (peek().mType != TokenType::StringLiteral) {
+        PrintParseError("Include need a Filename");
+        return false;
+    }
+    std::string filename = advance().mValue;
+    std::string code = loadScript(filename);
+    if (code.empty()) {
+        PrintParseError("Included File is empty or failed to load.");
+        return false;
+    }
+    return Compile(*vm, code, true);
+}
+// -------------------------------------------------------------------------
 //  Primary sub: Identifier
 // -------------------------------------------------------------------------
 bool Parser::parseIdentifier() {
@@ -551,8 +599,7 @@ bool Parser::parseIdentifier() {
         U32 argCount = 0;
         ArrayConstructed = false;
         ArrayAssign = true;
-        bool HadParen = (peek().mType == TokenType::LParen && peek().mLeadingSpace == false);
-        if (HadParen) advance(); // "("
+        bool HadParen = checkSpacelessParenStart();
 
         while (isContinueToken(peek())) {
             if (!getArg( "c function parameters" )) return false;
@@ -722,7 +769,7 @@ bool Parser::parseIdentifier() {
     }
     // --- default variable
     else if (S64 varidx = vm->Variables.getGlobalRegister(symId); varidx >= 0)  {
-        if (peek().mType == TokenType::LParen && peek().mLeadingSpace == false){
+        if (checkSpacelessParenStart()){
             if (!emitScriptFunctionCall((U32)varidx)) return false;
         } else {
             emitLoadGlobal((U32)varidx);
@@ -748,7 +795,7 @@ bool Parser::parseFn() {
     size_t rewind_POS = vm->tell();
     U32 savLineNumer = lineNumber;
 
-    localVarsMap.clear();
+    localVarsMap.push_back({});
     if (peek().mType == TokenType::LParen) {
         advance();
         U8 i = 0;
@@ -758,8 +805,9 @@ bool Parser::parseFn() {
                     PrintParseError("DLS_MAX_LOCALS overflow! wanted:",std::to_string(i),"max:", std::to_string( DLS_MAX_LOCALS));
                     return false;
                 }
-                localVarsMap[peek().mValue] = i;
+                localVarsMap.back()[peek().mValue] = i;
                 advance();
+                // if (checkCommaContinue()) continue;
                 i++;
             } else {
                 PrintParseError("Local variable Identifier expected.");
@@ -798,7 +846,7 @@ bool Parser::parseFn() {
             return false;
         }
     }
-    localVarsMap.clear(); //clear after use !
+    localVarsMap.pop_back();
 
     requestParam = saveReq; // normalize again
     if (peek().mType != TokenType::End) {
@@ -1163,9 +1211,12 @@ bool Parser::parseStatements() {
 // -------------------------------------------------------------------------
 //  --- ::parse -> main entry of the party ---
 // -------------------------------------------------------------------------
-bool Parser::parse(){
+bool Parser::parse(bool isInclude){
     lineNumber = 1;
     if (mTokens.size() == 0) return false;
+    // reset localVarsMap
+    localVarsMap.clear(); localVarsMap.push_back({});
+
     size_t entryTapeSize = vm->tape.size();
     while (peek().mType != TokenType::EOFToken) {
         U32 startPos = tell();
@@ -1179,7 +1230,7 @@ bool Parser::parse(){
             return false;
         }
     }
-    vm->emitCode(op_exit);
+    if (!isInclude) vm->emitCode(op_exit);
 
     //TEST REGISTER
     #ifdef DLS_REGISTER

@@ -4,6 +4,9 @@
 //-----------------------------------------------------------------------------
 // VM Flat Tape
 //-----------------------------------------------------------------------------
+#define COMPUTED_GOTO // default on for gcc and clang
+#define DLS_USE_STACK_PTR // slightly faster
+//-----------------------------------------------------------------------------
 #ifdef DLS_DEBUG
 #include <cassert>
 #endif
@@ -168,10 +171,6 @@ namespace DLS {
     }
 
     // -----------------------------------------------------------------------------
-    // #define DISPATCH() goto* dispatch_table[tape[pc++]]
-    // #define DISPATCH_OPCODE(op) goto* dispatch_table[op]
-
-    // -----------------------------------------------------------------------------
     enum OpCode : uint32_t {
         #define X(name, args, comment) OP_##name,
         OP_CODE_LIST
@@ -183,16 +182,13 @@ namespace DLS {
             return Value(0);
         }
 
-        // STK = 0;
-
-
         // ------------------------------------------
         // Stack functions
         // ------------------------------------------
-        // U32 STK = 0;
-        // ValueVector stack(DLS_VM_STACKSIZE);
         Value stack[DLS_VM_STACKSIZE];
 
+
+#ifdef DLS_USE_STACK_PTR
         Value* pStack = stack;
 
         auto STACK_COUNT = [&stack, &pStack]() -> U32 {
@@ -241,47 +237,53 @@ namespace DLS {
             pStack++;
         };
 
+#else
+        U32 STK = 0;
 
-        // // ---- pop
-        // auto POP_STACK = [&stack,&STK]() -> const Value& {
-        //     #ifdef DLS_DEBUG
-        //     assert(STK > 0 && "POP_STACK but stack empty!");
-        //     #endif
-        //     return stack[--STK];
-        // };
-        //
-        // // ---- peek
-        // auto PEEK_STACK = [&stack,&STK](U32 offset = 0) -> Value& {
-        //     #ifdef DLS_DEBUG
-        //     assert(STK > offset && "PEEK_STACK underflow!!");
-        //     #endif
-        //     return stack[STK - 1 - offset];
-        // };
-        // // ---- drop
-        // auto DROP_STACK = [&STK](U32 count) -> void {
-        //     #ifdef DLS_DEBUG
-        //     assert(STK > count && "PEEK_STACK underflow!!");
-        //     #endif
-        //     STK -= count;
-        // };
-        // // ---- push
-        // auto PUSH_STACK = [&stack,&STK](const Value& val) -> void {
-        //     #ifdef DLS_DEBUG
-        //     assert(STK < DLS_VM_STACKSIZE && "PUSH_STACK overflow!!");
-        //     #endif
-        //     stack[STK++] = val;
-        // };
-        //
-        // // ---- dup
-        // auto DUP_STACK= [&stack,&STK]() -> void {
-        //     #ifdef DLS_DEBUG
-        //     assert(STK < DLS_VM_STACKSIZE && "DUP_STACK overflow!!");
-        //     #endif
-        //     stack[ STK  ] = stack[ STK - 1 ];
-        //     STK++;
-        // };
+        auto STACK_COUNT = [&STK]() -> U32 {
+            return STK;
+        };
+        // ---- pop
+        auto POP_STACK = [&stack,&STK]() -> const Value& {
+            #ifdef DLS_DEBUG
+            assert(STK > 0 && "POP_STACK but stack empty!");
+            #endif
+            return stack[--STK];
+        };
 
-    #define COMPUTED_GOTO // default on!
+        // ---- peek
+        auto PEEK_STACK = [&stack,&STK](U32 offset = 0) -> Value& {
+            #ifdef DLS_DEBUG
+            assert(STK > offset && "PEEK_STACK underflow!!");
+            #endif
+            return stack[STK - 1 - offset];
+        };
+        // ---- drop
+        auto DROP_STACK = [&STK](U32 count) -> void {
+            #ifdef DLS_DEBUG
+            assert(STK > count && "PEEK_STACK underflow!!");
+            #endif
+            STK -= count;
+        };
+        // ---- push
+        auto PUSH_STACK = [&stack,&STK](const Value& val) -> void {
+            #ifdef DLS_DEBUG
+            assert(STK < DLS_VM_STACKSIZE && "PUSH_STACK overflow!!");
+            #endif
+            stack[STK++] = val;
+        };
+
+        // ---- dup
+        auto DUP_STACK= [&stack,&STK]() -> void {
+            #ifdef DLS_DEBUG
+            assert(STK < DLS_VM_STACKSIZE && "DUP_STACK overflow!!");
+            #endif
+            stack[ STK  ] = stack[ STK - 1 ];
+            STK++;
+        };
+#endif
+
+
     #if defined(COMPUTED_GOTO) && (defined(__GNUC__) || defined(__clang__))
     // --- GCC / Clang (Computed Goto) ---
     #define X(name, args, comment) &&handle_##name,
@@ -294,7 +296,7 @@ namespace DLS {
     #define DISPATCH()          goto *dispatch_table[tape[pc++]]
     #define DISPATCH_OPCODE(op) goto *dispatch_table[op]
 
-        DISPATCH();
+    DISPATCH();
 
     #else
     // --- MSVC / Krempel ---
@@ -313,10 +315,7 @@ namespace DLS {
         // Exit (last for jump offsets)
         // ------------------------------------------
         TARGET(op_exit) {
-            // if ( STK > 0) {
-            //     return stack[STK - 1];
-            // }
-            if (pStack > stack ) {
+            if (STACK_COUNT() > 0) {
                 return PEEK_STACK(0);
             }
             return Value(0);
@@ -354,6 +353,10 @@ namespace DLS {
         }
 
         TARGET(op_load_global) {
+            // TEST: slightly faster but need syntax change
+            // PUSH_STACK(Variables.getGlobal(advanceSlot()));
+            // DISPATCH();
+
             const U32 varIndex = advanceSlot();
             const Value& var = Variables.getGlobal(varIndex);
             if (var.type == ValueType::Function) [[unlikely]] {
@@ -364,17 +367,28 @@ namespace DLS {
             DISPATCH();
         }
         // ------------------------------------------
-        // Local stack readonly parameter "$1"
+        // Local stack readonly parameter "$"
         // ------------------------------------------
         TARGET(op_load_local) {
             const U32 index = advanceSlot();
-            if (Variables.mFuncParameterStack.size() == 0
-               || Variables.mFuncParameterStack.back().size() <= index
-            ) [[unlikely]] {
+            // if (Variables.mFuncParameterStack.size() == 0 || //THIS SHOULD NEVER HAPPEN!
+            if (Variables.mFuncParameterStack.back().size() <= index ) [[unlikely]] {
                 PUSH_STACK(ValueEmpty);
                 DISPATCH();
             }
             PUSH_STACK(Variables.mFuncParameterStack.back()[index]);
+            DISPATCH();
+        }
+        TARGET(op_save_local) {
+            //TODO ? i guess i better use a AST for that nad kick the "$". The parseIdentifier is not optimal
+            // but then i nearly have a copy of DreiZehn - on the other hand for "small" script
+            // it became to heavy. And at the moment i'am the only one who use it anyway.
+            const U32 index = advanceSlot();
+            if (Variables.mFuncParameterStack.back().size() <= index ) [[unlikely]] {
+                Variables.mFuncParameterStack.back().push_back(POP_STACK());
+                DISPATCH();
+            }
+            Variables.mFuncParameterStack.back()[index] = POP_STACK();
             DISPATCH();
         }
         // ------------------------------------------
@@ -1047,10 +1061,7 @@ namespace DLS {
 
             if (Variables.mReturnStack.size() == 0) {
                 pc = tape.size() - 1;
-                // if ( STK > 0) {
-                //     return stack[STK - 1];
-                // }
-                if (pStack > stack ) {
+                if (STACK_COUNT() > 0) {
                     return PEEK_STACK(0);
                 }
                 return Value(0);
@@ -1058,10 +1069,7 @@ namespace DLS {
             pc = Variables.mReturnStack.back();
             Variables.mReturnStack.pop_back();
 
-            // if (STK == 0 ) {
-            //     PUSH_STACK(Value(0));
-            // }
-            if (pStack == stack) {
+            if (STACK_COUNT() == 0) {
                 PUSH_STACK(Value(0));
             }
 

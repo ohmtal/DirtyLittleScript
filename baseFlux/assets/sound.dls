@@ -1,0 +1,90 @@
+# Events: OnRender, OnKey and OnMouse
+# Vars  : event::mx, event::my, event::type, event::key, event::mod, event::button
+#       : flux::ft
+# func  : flux::size, flux::maxfps, flux::Close, flux::Text, flux::DrawRect,
+#       : flux::DrawFPS
+
+include "assets/include/widgets.dls"
+
+caption = "Sound Test"
+
+WIDTH  = 800.0
+HEIGTH = 450.0
+
+# ----- THIS IS CALLED ONCE BEFORE THE WINDOW IS OPENED TO SETUP STUFF:
+OnSetup = function()
+    flux::EnableVSync = false,
+    flux::Company = "FluxCompany"
+    flux::Caption = "The flux is here"
+    flux::Version = "0.261109.01"
+    flux::clearColor = { 30, 50, 50, 255 }
+end
+
+
+OnInit = function()
+    # setup a scalable screen
+    flux::size(WIDTH, HEIGTH, WIDTH, HEIGTH)
+
+    musicOn = false;
+    buttonOnColor = {180,40,180,255}
+    buttonOffColor = {40,40,40,255}
+    sound::music = Sound::new("music/fullhouse2026.fms.mp3")
+
+    sound::1 = Sound::new("sound/flee.mp3")
+    sound::2 = Sound::new("sound/dungeon_witch.mp3")
+
+
+
+    logoTex = Texture::new("texture/logo.png");
+    logoSize = Rect::new(0,0,32,32);
+//     logoRect = Rect::new(WIDTH - 70,22,64,64);
+    logoRect = Rect::new(0,0,WIDTH,HEIGTH);
+end
+
+OnLeave = function()
+    Sound::stop(sound::music);
+end
+
+# -----------------------------------------------------------------------------
+
+
+OnUpdate = function()
+end
+
+OnRender = function()
+    Texture::draw( logoTex,  logoSize,logoRect);
+
+    if Widgets::Button(10,100,220,25,"Toggle Music", musicOn ? buttonOnColor : buttonOffColor)
+        if (musicOn) Sound::stop(sound::music);
+        else Sound::play(sound::music,0.7,true);
+        end;
+        musicOn = !musicOn;
+    end
+
+    if Widgets::Button(10,140,220,25,"Sound 1")
+        Sound::play(sound::1);
+    end
+
+    if Widgets::Button(10,180,220,25,"Sound 2")
+        Sound::play(sound::2);
+    end
+
+    flux::DrawFPS( 10, 30, 2);
+    flux::Text( 10, 60, caption, 3)
+end
+
+# -----------------------------------------------------------------------------
+
+OnKey = function()
+    if event::type == SDL_EVENT_KEY_DOWN
+       if event::key == SDLK_ESCAPE ; flux::Close;;
+    end
+end
+
+// do not want to override widgets here
+OnMouse = function
+    Widgets::OnMouse();
+    if event::type == SDL_EVENT_MOUSE_BUTTON_DOWN
+        print( "button", event::button, "down")
+    end
+end

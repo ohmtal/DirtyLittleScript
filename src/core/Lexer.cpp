@@ -105,6 +105,7 @@ namespace DLS {
 
             if (peek() == '(') { advance(); tokens.push_back({TokenType::LParen, "("}); continue; }
             if (peek() == ')') { advance(); tokens.push_back({TokenType::RParen, ")"}); continue; }
+            // if (peek() == ',') { advance(); tokens.push_back({TokenType::Comma, ","}); continue; }
             if (peek() == '+') { advance(); tokens.push_back({TokenType::Plus, "+"}); continue; }
             if (peek() == '*') { advance(); tokens.push_back({TokenType::Mul,   "*"}); continue; }
             if (peek() == '/') { advance(); tokens.push_back({TokenType::Div,   "/"}); continue; }
@@ -247,6 +248,7 @@ namespace DLS {
                 else if (id == "continue") { tokens.push_back({TokenType::Continue, "continue"});  }
                 else if (id == "while") { tokens.push_back({TokenType::While, "while"});  }
                 else if (id == "const") { tokens.push_back({TokenType::Const, "const"});  }
+                else if (id == "include") { tokens.push_back({TokenType::Include, "include"});  }
                 else if (id == "forrange") { tokens.push_back({TokenType::ForRange, "forrange"});  }
                 else if (id == "forRange") { tokens.push_back({TokenType::ForRange, "forRange"});  }
                 else if (id == "and") { tokens.push_back({TokenType::And, "and"});  }

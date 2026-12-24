@@ -83,7 +83,7 @@ end
 # -----------------------------------------------------------------------------
 OnInit = function
     print("-------- DLS Flux Main --------")
-    logoTex = Texture::new("logo.png");
+    logoTex = Texture::new("texture/logo.png");
     logoSize = Rect::new(0,0,32,32);
     logoRect = Rect::new(WIDTH - 70,22,64,64);
 
