@@ -9,7 +9,6 @@
 
 #include <cstdint>
 #include <memory>
-#include <format>
 #include <vector>
 #include "Types.h"
 #include "toolbox/SymbolTable.h"

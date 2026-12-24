@@ -38,7 +38,11 @@ namespace DLS {
             case ValueType::Double: return std::to_string(d);
             case ValueType::Long: return std::to_string(l);
             case ValueType::String: return getString();
-            case ValueType::Pointer: return  std::format("{:p}", static_cast<void*>(p));
+            case ValueType::Pointer:{
+                char buf[20];
+                std::snprintf(buf, sizeof(buf), "%p", static_cast<void*>(p));
+                return std::string(buf);
+            }
             case ValueType::Array: return  "*Array*";
             case ValueType::Function: return  "*Function*";
             default:
